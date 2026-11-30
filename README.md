@@ -67,7 +67,7 @@ Membership accepts `yes` or `no`. Day and category choices accept `1`, `2`, or `
 | Name | Student ID (NIM) | GitHub | Verified Progress 1 contribution |
 | --- | --- | --- | --- |
 | M. Ridho Alfaridzi Nasution (Team Leader) | 263140700111027 | [@dhoengineer](https://github.com/dhoengineer) | Project proposal and team responsibilities — [PR #4](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/4) |
-| Ossamah Ale Ibaraja | 263140707111047 | [@aleewv](https://github.com/aleewv) | Repository setup, initial TypeScript application, and report organization — [PR #1](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/1), [PR #2](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/2), [PR #6](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/6) |
+| Ossamah Ale Ibaraja | 263140707111047 | [@aleewv](https://github.com/aleewv) | Repository & Setup: created the `Hello console` entry point, configured TypeScript, and organized the reports — [PR #1](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/1), [PR #2](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/2), [PR #6](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/6) |
 | Melinda Sri Cahyani Situmorang | 263140700111004 | [@gargantua-rus](https://github.com/gargantua-rus) | Initial reports uploaded — [Project Report commit](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/commit/ac4aabe), [Progress Report commit](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/commit/6f18569) |
 
 The Progress 1 milestone initially used a `Hello console` entry point. That entry point has since been replaced by the Progress 2 main menu.
@@ -75,6 +75,8 @@ The Progress 1 milestone initially used a `Hello console` entry point. That entr
 ## Progress 2 — Main Menu and Ticket Calculator
 
 **Deadline:** Friday, 27 November 2026, 23:59 WIB.
+
+Ossamah Ale Ibaraja implemented the repeating menu and ticket calculator in [PR #7](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/7). Melinda uploaded the [flowchart](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/commit/cbfafce), and Ridho added [contributor comments](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/commit/313bd2e).
 
 The main application lives in [`src/index.ts`](src/index.ts). Progress 2 introduces:
 
@@ -93,7 +95,11 @@ The main application lives in [`src/index.ts`](src/index.ts). Progress 2 introdu
 - [PR #8 — Synchronize existing Progress 1 content into develop](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/8)
 - [PR #9 — Integrate Progress 2 into main](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/9)
 
-The official report, flowchart, and test screenshot are maintained in the `docs/` folder. Their final contents should be checked by the team before submission.
+- [PR #10 — Update the report, README and flowchart](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/10)
+- [PR #11 — Revise both reports in develop](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/11)
+- [PR #12 — Integrate the reports into main](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/12)
+
+The reports are in `docs/`. The Project Report includes the flowchart and test screenshot. The standalone flowchart is `swimming_pool_flowchart.png`. Their final contents should be checked by the team before submission.
 
 ## How to Install and Run
 
@@ -101,13 +107,6 @@ From the project root:
 
 ```bash
 npm install
-npx tsc
-node dist/index.js
-```
-
-To compile and run the JavaScript output instead:
-
-```bash
 npx tsc
 node dist/index.js
 ```
@@ -143,3 +142,4 @@ The main menu returns after each action other than Exit.
 ## Next Steps
 
 Progress 3: Create and input validation. Progress 4: Read all/by ID. Progress 5: Update and Delete. Progress 6: Search and completion of required loops and array operations. Progress 7: Final report, GitHub evidence, and demonstration readiness.
+
