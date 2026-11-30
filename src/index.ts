@@ -1,3 +1,4 @@
+
 import * as readline from "readline-sync";
 
 // Konstanta diskon member untuk perhitungan harga tiket
@@ -37,12 +38,88 @@ interface TicketCalculation {
   totalPayment: number;
 }
 
-// Array untuk menyimpan data pada fitur CRUD dan Search di progress berikutnya
+// Array untuk menyimpan data pada fitur CRUD dan Search
 const tickets: Ticket[] = [];
 const customers: Customer[] = [];
 const transactions: Transaction[] = [];
 
-// Fungsi 1: Membuat data perhitungan kosong untuk transaksi baru
+// Variabel untuk menghasilkan ID tiket secara otomatis
+let ticketIdCounter: number = 1;
+
+// Fungsi 1: Membuat ID tiket yang unik
+// Dikerjakan oleh M. Ridho Alfaridzi Nasution
+function generateTicketId(): string {
+  let ticketId: string;
+
+  do {
+    ticketId = "TKT-" + String(ticketIdCounter).padStart(4, "0");
+    ticketIdCounter++;
+  } while (tickets.some((ticket) => ticket.ticketId === ticketId));
+
+  return ticketId;
+}
+
+// Fungsi 2: Menambahkan jenis tiket baru
+// Dikerjakan oleh M. Ridho Alfaridzi Nasution
+function createTicket(): void {
+  console.log("\n=== CREATE NEW TICKET ===");
+
+  // Meminta petugas memasukkan jenis tiket
+  const ticketType: string = readline
+    .question("Enter ticket type: ")
+    .trim();
+
+  // Memvalidasi jenis tiket
+  if (ticketType === "") {
+    console.log("Invalid ticket type! Ticket type cannot be empty.");
+    return;
+  }
+
+  // Meminta petugas memasukkan harga tiket
+  const priceInput: string = readline
+    .question("Enter ticket price: ")
+    .trim();
+
+  const price: number = Number(priceInput);
+
+  // Memvalidasi harga tiket
+  if (
+    priceInput === "" ||
+    !Number.isFinite(price) ||
+    !Number.isInteger(price) ||
+    price <= 0
+  ) {
+    console.log(
+      "Invalid ticket price! Please enter a positive whole number."
+    );
+    return;
+  }
+
+  // Membuat ID tiket secara otomatis
+  const ticketId: string = generateTicketId();
+
+  // Membuat objek tiket baru
+  const newTicket: Ticket = {
+    ticketId: ticketId,
+    ticketType: ticketType,
+    price: price,
+    isActive: true,
+  };
+
+  // Menyimpan tiket ke dalam array menggunakan push()
+  tickets.push(newTicket);
+
+  // Menampilkan informasi tiket yang berhasil ditambahkan
+  console.log("\nTicket successfully created!");
+  console.log("============================");
+  console.log("Ticket ID   : " + newTicket.ticketId);
+  console.log("Ticket Type : " + newTicket.ticketType);
+  console.log("Price       : Rp" + newTicket.price);
+  console.log("Status      : Active");
+  console.log("============================");
+}
+
+// Fungsi 3: Membuat data perhitungan kosong untuk transaksi baru
 function createEmptyCalculation(): TicketCalculation {
   return {
     memberStatus: "",
@@ -55,7 +132,7 @@ function createEmptyCalculation(): TicketCalculation {
   };
 }
 
-// Fungsi 2: Menentukan harga dasar tiket berdasarkan pilihan hari
+// Fungsi 4: Menentukan harga dasar tiket berdasarkan pilihan hari
 function getDayPrice(dayChoice: number): number {
   switch (dayChoice) {
     case 1:
@@ -72,7 +149,7 @@ function getDayPrice(dayChoice: number): number {
   }
 }
 
-// Fungsi 3: Menyesuaikan harga tiket berdasarkan kategori pengunjung
+// Fungsi 5: Menyesuaikan harga tiket berdasarkan kategori pengunjung
 function applyCategoryAdjustment(
   currentPrice: number,
   categoryChoice: number,
@@ -98,8 +175,8 @@ function applyCategoryAdjustment(
   return adjustedPrice;
 }
 
-// Fungsi 4: Menghitung diskon member jika memenuhi syarat
-//disempurnakan oleh M. Ridho Alfaridzi Nasution
+// Fungsi 6: Menghitung diskon member jika memenuhi syarat
+// Disempurnakan oleh M. Ridho Alfaridzi Nasution
 function calculateMemberDiscount(price: number, isMember: boolean): number {
   if (isMember && price >= 30000) {
     return price * MEMBER_DISCOUNT;
@@ -108,12 +185,12 @@ function calculateMemberDiscount(price: number, isMember: boolean): number {
   return 0;
 }
 
-// Fungsi 5: Menghitung total pembayaran akhir
+// Fungsi 7: Menghitung total pembayaran akhir
 function calculateTotalPayment(price: number, discount: number): number {
   return price - discount;
 }
 
-// Fungsi 6: Menampilkan hasil perhitungan tiket di terminal
+// Fungsi 8: Menampilkan hasil perhitungan tiket di terminal
 function printTicketReceipt(ticket: TicketCalculation): void {
   console.log("\n=== SWIMMING POOL TICKET ===");
   console.log("Price: Rp" + ticket.price);
@@ -121,7 +198,7 @@ function printTicketReceipt(ticket: TicketCalculation): void {
   console.log("Total Payment: Rp" + ticket.totalPayment);
 }
 
-// Fungsi 7: Menjalankan proses perhitungan harga tiket
+// Fungsi 9: Menjalankan proses perhitungan harga tiket
 function startTicketOrder(): void {
   const ticket: TicketCalculation = createEmptyCalculation();
 
@@ -205,12 +282,12 @@ function startTicketOrder(): void {
   }
 }
 
-// Fungsi 8: Menampilkan pesan untuk fitur yang belum dibuat
+// Fungsi 10: Menampilkan pesan untuk fitur yang belum dibuat
 function showPendingFeature(featureName: string): void {
   console.log("\n" + featureName + " is planned for a later progress.");
 }
 
-// Fungsi 9: Menampilkan menu utama dan jumlah data yang tersimpan
+// Fungsi 11: Menampilkan menu utama dan jumlah data yang tersimpan
 function showMainMenu(): void {
   console.log("\n=== SWIMMING POOL TICKET MANAGEMENT ===");
   console.log("1. Create Ticket");
@@ -233,8 +310,8 @@ function showMainMenu(): void {
   );
 }
 
-// Fungsi 10: Mengulang menu utama sampai pengguna memilih Exit
-// disempurnakan oleh M. Ridho Alfaridzi Nasution
+// Fungsi 12: Mengulang menu utama sampai pengguna memilih Exit
+// Disempurnakan oleh M. Ridho Alfaridzi Nasution
 function main(): void {
   let menuChoice: string = "";
 
@@ -248,7 +325,7 @@ function main(): void {
     // Menjalankan fitur sesuai pilihan pengguna
     switch (menuChoice) {
       case "1":
-        showPendingFeature("Create Ticket");
+        createTicket();
         break;
 
       case "2":
@@ -284,7 +361,7 @@ function main(): void {
         break;
     }
 
-    // Memberikan jeda sebelum kembali ke menu utama, kecuali saat keluar
+    // Memberikan jeda sebelum kembali ke menu utama
     if (menuChoice !== "0") {
       readline.question("\nPress Enter to return to the main menu...");
     }
