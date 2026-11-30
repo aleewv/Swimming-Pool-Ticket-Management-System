@@ -1,4 +1,3 @@
-
 import * as readline from "readline-sync";
 
 // Konstanta diskon member untuk perhitungan harga tiket
@@ -46,6 +45,77 @@ const transactions: Transaction[] = [];
 // Variabel untuk menghasilkan ID tiket secara otomatis
 let ticketIdCounter: number = 1;
 
+// Validasi 1: Cek ID udah dipakai atau belum (huruf besar/kecil dianggap sama)
+function isTicketIdDuplicate(ticketId: string): boolean {
+  return tickets.some(
+    (ticket) => ticket.ticketId.toLowerCase() === ticketId.trim().toLowerCase(),
+  );
+}
+
+// Validasi 2: Cek jenis tiket, balikin pesan error atau null kalau aman
+function validateTicketType(ticketType: string): string | null {
+  if (ticketType.trim() === "") {
+    return "Ticket type cannot be empty.";
+  }
+
+  return null;
+}
+
+// Validasi 3: Cek harga (kosong, bukan angka, minus, nol, desimal), balikin pesan error atau null kalau aman
+function validateTicketPrice(priceInput: string): string | null {
+  const trimmedInput: string = priceInput.trim();
+
+  if (trimmedInput === "") {
+    return "Ticket price cannot be empty.";
+  }
+
+  const price: number = Number(trimmedInput);
+
+  if (!Number.isFinite(price)) {
+    return "Ticket price must be a number.";
+  }
+
+  if (price < 0) {
+    return "Ticket price cannot be negative.";
+  }
+
+  if (price === 0) {
+    return "Ticket price must be greater than zero.";
+  }
+
+  if (!Number.isInteger(price)) {
+    return "Ticket price must be a whole number.";
+  }
+
+  return null;
+}
+
+// Validasi 4: Cek semua data tiket sebelum disimpan, balikin list error (kosong = valid)
+function validateTicket(ticket: Ticket): string[] {
+  const errors: string[] = [];
+
+  // ID: nggak boleh kosong dan nggak boleh dobel
+  if (ticket.ticketId.trim() === "") {
+    errors.push("Ticket ID cannot be empty.");
+  } else if (isTicketIdDuplicate(ticket.ticketId)) {
+    errors.push("Ticket ID " + ticket.ticketId + " already exists.");
+  }
+
+  // Jenis tiket
+  const typeError: string | null = validateTicketType(ticket.ticketType);
+  if (typeError !== null) {
+    errors.push(typeError);
+  }
+
+  // Harga
+  const priceError: string | null = validateTicketPrice(String(ticket.price));
+  if (priceError !== null) {
+    errors.push(priceError);
+  }
+
+  return errors;
+}
+
 // Fungsi 1: Membuat ID tiket yang unik
 // Dikerjakan oleh M. Ridho Alfaridzi Nasution
 function generateTicketId(): string {
@@ -54,7 +124,7 @@ function generateTicketId(): string {
   do {
     ticketId = "TKT-" + String(ticketIdCounter).padStart(4, "0");
     ticketIdCounter++;
-  } while (tickets.some((ticket) => ticket.ticketId === ticketId));
+  } while (isTicketIdDuplicate(ticketId));
 
   return ticketId;
 }
@@ -69,9 +139,10 @@ function createTicket(): void {
     .question("Enter ticket type: ")
     .trim();
 
-  // Memvalidasi jenis tiket
-  if (ticketType === "") {
-    console.log("Invalid ticket type! Ticket type cannot be empty.");
+  // Cek jenis tiket
+  const typeError: string | null = validateTicketType(ticketType);
+  if (typeError !== null) {
+    console.log("Invalid ticket type! " + typeError);
     return;
   }
 
@@ -80,20 +151,14 @@ function createTicket(): void {
     .question("Enter ticket price: ")
     .trim();
 
-  const price: number = Number(priceInput);
-
-  // Memvalidasi harga tiket
-  if (
-    priceInput === "" ||
-    !Number.isFinite(price) ||
-    !Number.isInteger(price) ||
-    price <= 0
-  ) {
-    console.log(
-      "Invalid ticket price! Please enter a positive whole number."
-    );
+  // Cek harga tiket
+  const priceError: string | null = validateTicketPrice(priceInput);
+  if (priceError !== null) {
+    console.log("Invalid ticket price! " + priceError);
     return;
   }
+
+  const price: number = Number(priceInput);
 
   // Membuat ID tiket secara otomatis
   const ticketId: string = generateTicketId();
@@ -105,6 +170,14 @@ function createTicket(): void {
     price: price,
     isActive: true,
   };
+
+  // Cek semua data (termasuk ID dobel) sebelum disimpan
+  const validationErrors: string[] = validateTicket(newTicket);
+  if (validationErrors.length > 0) {
+    console.log("\nTicket could not be created:");
+    validationErrors.forEach((error) => console.log("- " + error));
+    return;
+  }
 
   // Menyimpan tiket ke dalam array menggunakan push()
   tickets.push(newTicket);
@@ -222,10 +295,12 @@ function startTicketOrder(): void {
   console.log("3. Holiday - Rp40000");
 
   // Meminta pengguna memilih hari
-  ticket.dayChoice = Number(readline.question("Choose a day (1-3): ").trim());
+  const dayInput: string = readline.question("Choose a day (1-3): ").trim();
+  ticket.dayChoice = Number(dayInput);
 
-  // Memvalidasi pilihan hari
+  // Memvalidasi pilihan hari (input kosong tidak diterima)
   if (
+    dayInput !== "" &&
     Number.isInteger(ticket.dayChoice) &&
     ticket.dayChoice >= 1 &&
     ticket.dayChoice <= 3
@@ -239,12 +314,14 @@ function startTicketOrder(): void {
     console.log("3. Adult");
 
     // Meminta pengguna memilih kategori pengunjung
-    ticket.categoryChoice = Number(
-      readline.question("Choose a category (1-3): ").trim(),
-    );
+    const categoryInput: string = readline
+      .question("Choose a category (1-3): ")
+      .trim();
+    ticket.categoryChoice = Number(categoryInput);
 
-    // Memvalidasi pilihan kategori pengunjung
+    // Memvalidasi pilihan kategori pengunjung (input kosong tidak diterima)
     if (
+      categoryInput !== "" &&
       Number.isInteger(ticket.categoryChoice) &&
       ticket.categoryChoice >= 1 &&
       ticket.categoryChoice <= 3
