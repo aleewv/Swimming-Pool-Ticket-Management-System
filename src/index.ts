@@ -37,12 +37,162 @@ interface TicketCalculation {
   totalPayment: number;
 }
 
-// Array untuk menyimpan data pada fitur CRUD dan Search di progress berikutnya
+// Array untuk menyimpan data pada fitur CRUD dan Search
 const tickets: Ticket[] = [];
 const customers: Customer[] = [];
 const transactions: Transaction[] = [];
 
-// Fungsi 1: Membuat data perhitungan kosong untuk transaksi baru
+// Variabel untuk menghasilkan ID tiket secara otomatis
+let ticketIdCounter: number = 1;
+
+// Validasi 1: Cek ID udah dipakai atau belum (huruf besar/kecil dianggap sama)
+function isTicketIdDuplicate(ticketId: string): boolean {
+  return tickets.some(
+    (ticket) => ticket.ticketId.toLowerCase() === ticketId.trim().toLowerCase(),
+  );
+}
+
+// Validasi 2: Cek jenis tiket, balikin pesan error atau null kalau aman
+function validateTicketType(ticketType: string): string | null {
+  if (ticketType.trim() === "") {
+    return "Ticket type cannot be empty.";
+  }
+
+  return null;
+}
+
+// Validasi 3: Cek harga (kosong, bukan angka, minus, nol, desimal), balikin pesan error atau null kalau aman
+function validateTicketPrice(priceInput: string): string | null {
+  const trimmedInput: string = priceInput.trim();
+
+  if (trimmedInput === "") {
+    return "Ticket price cannot be empty.";
+  }
+
+  const price: number = Number(trimmedInput);
+
+  if (!Number.isFinite(price)) {
+    return "Ticket price must be a number.";
+  }
+
+  if (price < 0) {
+    return "Ticket price cannot be negative.";
+  }
+
+  if (price === 0) {
+    return "Ticket price must be greater than zero.";
+  }
+
+  if (!Number.isInteger(price)) {
+    return "Ticket price must be a whole number.";
+  }
+
+  return null;
+}
+
+// Validasi 4: Cek semua data tiket sebelum disimpan, balikin list error (kosong = valid)
+function validateTicket(ticket: Ticket): string[] {
+  const errors: string[] = [];
+
+  // ID: nggak boleh kosong dan nggak boleh dobel
+  if (ticket.ticketId.trim() === "") {
+    errors.push("Ticket ID cannot be empty.");
+  } else if (isTicketIdDuplicate(ticket.ticketId)) {
+    errors.push("Ticket ID " + ticket.ticketId + " already exists.");
+  }
+
+  // Jenis tiket
+  const typeError: string | null = validateTicketType(ticket.ticketType);
+  if (typeError !== null) {
+    errors.push(typeError);
+  }
+
+  // Harga
+  const priceError: string | null = validateTicketPrice(String(ticket.price));
+  if (priceError !== null) {
+    errors.push(priceError);
+  }
+
+  return errors;
+}
+
+// Fungsi 1: Membuat ID tiket yang unik
+// Dikerjakan oleh M. Ridho Alfaridzi Nasution
+function generateTicketId(): string {
+  let ticketId: string;
+
+  do {
+    ticketId = "TKT-" + String(ticketIdCounter).padStart(4, "0");
+    ticketIdCounter++;
+  } while (isTicketIdDuplicate(ticketId));
+
+  return ticketId;
+}
+
+// Fungsi 2: Menambahkan jenis tiket baru
+// Dikerjakan oleh M. Ridho Alfaridzi Nasution
+function createTicket(): void {
+  console.log("\n=== CREATE NEW TICKET ===");
+
+  // Meminta petugas memasukkan jenis tiket
+  const ticketType: string = readline
+    .question("Enter ticket type: ")
+    .trim();
+
+  // Cek jenis tiket
+  const typeError: string | null = validateTicketType(ticketType);
+  if (typeError !== null) {
+    console.log("Invalid ticket type! " + typeError);
+    return;
+  }
+
+  // Meminta petugas memasukkan harga tiket
+  const priceInput: string = readline
+    .question("Enter ticket price: ")
+    .trim();
+
+  // Cek harga tiket
+  const priceError: string | null = validateTicketPrice(priceInput);
+  if (priceError !== null) {
+    console.log("Invalid ticket price! " + priceError);
+    return;
+  }
+
+  const price: number = Number(priceInput);
+
+  // Membuat ID tiket secara otomatis
+  const ticketId: string = generateTicketId();
+
+  // Membuat objek tiket baru
+  const newTicket: Ticket = {
+    ticketId: ticketId,
+    ticketType: ticketType,
+    price: price,
+    isActive: true,
+  };
+
+  // Cek semua data (termasuk ID dobel) sebelum disimpan
+  const validationErrors: string[] = validateTicket(newTicket);
+  if (validationErrors.length > 0) {
+    console.log("\nTicket could not be created:");
+    validationErrors.forEach((error) => console.log("- " + error));
+    return;
+  }
+
+  // Menyimpan tiket ke dalam array menggunakan push()
+  tickets.push(newTicket);
+
+  // Menampilkan informasi tiket yang berhasil ditambahkan
+  console.log("\nTicket successfully created!");
+  console.log("============================");
+  console.log("Ticket ID   : " + newTicket.ticketId);
+  console.log("Ticket Type : " + newTicket.ticketType);
+  console.log("Price       : Rp" + newTicket.price);
+  console.log("Status      : Active");
+  console.log("============================");
+}
+
+// Fungsi 3: Membuat data perhitungan kosong untuk transaksi baru
 function createEmptyCalculation(): TicketCalculation {
   return {
     memberStatus: "",
@@ -55,7 +205,7 @@ function createEmptyCalculation(): TicketCalculation {
   };
 }
 
-// Fungsi 2: Menentukan harga dasar tiket berdasarkan pilihan hari
+// Fungsi 4: Menentukan harga dasar tiket berdasarkan pilihan hari
 function getDayPrice(dayChoice: number): number {
   switch (dayChoice) {
     case 1:
@@ -72,7 +222,7 @@ function getDayPrice(dayChoice: number): number {
   }
 }
 
-// Fungsi 3: Menyesuaikan harga tiket berdasarkan kategori pengunjung
+// Fungsi 5: Menyesuaikan harga tiket berdasarkan kategori pengunjung
 function applyCategoryAdjustment(
   currentPrice: number,
   categoryChoice: number,
@@ -98,8 +248,8 @@ function applyCategoryAdjustment(
   return adjustedPrice;
 }
 
-// Fungsi 4: Menghitung diskon member jika memenuhi syarat
-//disempurnakan oleh M. Ridho Alfaridzi Nasution
+// Fungsi 6: Menghitung diskon member jika memenuhi syarat
+// Disempurnakan oleh M. Ridho Alfaridzi Nasution
 function calculateMemberDiscount(price: number, isMember: boolean): number {
   if (isMember && price >= 30000) {
     return price * MEMBER_DISCOUNT;
@@ -108,12 +258,12 @@ function calculateMemberDiscount(price: number, isMember: boolean): number {
   return 0;
 }
 
-// Fungsi 5: Menghitung total pembayaran akhir
+// Fungsi 7: Menghitung total pembayaran akhir
 function calculateTotalPayment(price: number, discount: number): number {
   return price - discount;
 }
 
-// Fungsi 6: Menampilkan hasil perhitungan tiket di terminal
+// Fungsi 8: Menampilkan hasil perhitungan tiket di terminal
 function printTicketReceipt(ticket: TicketCalculation): void {
   console.log("\n=== SWIMMING POOL TICKET ===");
   console.log("Price: Rp" + ticket.price);
@@ -121,7 +271,7 @@ function printTicketReceipt(ticket: TicketCalculation): void {
   console.log("Total Payment: Rp" + ticket.totalPayment);
 }
 
-// Fungsi 7: Menjalankan proses perhitungan harga tiket
+// Fungsi 9: Menjalankan proses perhitungan harga tiket
 function startTicketOrder(): void {
   const ticket: TicketCalculation = createEmptyCalculation();
 
@@ -145,10 +295,12 @@ function startTicketOrder(): void {
   console.log("3. Holiday - Rp40000");
 
   // Meminta pengguna memilih hari
-  ticket.dayChoice = Number(readline.question("Choose a day (1-3): ").trim());
+  const dayInput: string = readline.question("Choose a day (1-3): ").trim();
+  ticket.dayChoice = Number(dayInput);
 
-  // Memvalidasi pilihan hari
+  // Memvalidasi pilihan hari (input kosong tidak diterima)
   if (
+    dayInput !== "" &&
     Number.isInteger(ticket.dayChoice) &&
     ticket.dayChoice >= 1 &&
     ticket.dayChoice <= 3
@@ -162,12 +314,14 @@ function startTicketOrder(): void {
     console.log("3. Adult");
 
     // Meminta pengguna memilih kategori pengunjung
-    ticket.categoryChoice = Number(
-      readline.question("Choose a category (1-3): ").trim(),
-    );
+    const categoryInput: string = readline
+      .question("Choose a category (1-3): ")
+      .trim();
+    ticket.categoryChoice = Number(categoryInput);
 
-    // Memvalidasi pilihan kategori pengunjung
+    // Memvalidasi pilihan kategori pengunjung (input kosong tidak diterima)
     if (
+      categoryInput !== "" &&
       Number.isInteger(ticket.categoryChoice) &&
       ticket.categoryChoice >= 1 &&
       ticket.categoryChoice <= 3
@@ -205,12 +359,12 @@ function startTicketOrder(): void {
   }
 }
 
-// Fungsi 8: Menampilkan pesan untuk fitur yang belum dibuat
+// Fungsi 10: Menampilkan pesan untuk fitur yang belum dibuat
 function showPendingFeature(featureName: string): void {
   console.log("\n" + featureName + " is planned for a later progress.");
 }
 
-// Fungsi 9: Menampilkan menu utama dan jumlah data yang tersimpan
+// Fungsi 11: Menampilkan menu utama dan jumlah data yang tersimpan
 function showMainMenu(): void {
   console.log("\n=== SWIMMING POOL TICKET MANAGEMENT ===");
   console.log("1. Create Ticket");
@@ -233,8 +387,8 @@ function showMainMenu(): void {
   );
 }
 
-// Fungsi 10: Mengulang menu utama sampai pengguna memilih Exit
-// disempurnakan oleh M. Ridho Alfaridzi Nasution
+// Fungsi 12: Mengulang menu utama sampai pengguna memilih Exit
+// Disempurnakan oleh M. Ridho Alfaridzi Nasution
 function main(): void {
   let menuChoice: string = "";
 
@@ -248,7 +402,7 @@ function main(): void {
     // Menjalankan fitur sesuai pilihan pengguna
     switch (menuChoice) {
       case "1":
-        showPendingFeature("Create Ticket");
+        createTicket();
         break;
 
       case "2":
@@ -284,7 +438,7 @@ function main(): void {
         break;
     }
 
-    // Memberikan jeda sebelum kembali ke menu utama, kecuali saat keluar
+    // Memberikan jeda sebelum kembali ke menu utama
     if (menuChoice !== "0") {
       readline.question("\nPress Enter to return to the main menu...");
     }
