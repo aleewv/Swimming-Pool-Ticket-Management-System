@@ -5,7 +5,7 @@ T1A — Group 01 | D3 Information Technology, Universitas Brawijaya
 
 ## Project Overview
 
-Swimming Pool Ticket Management System is a TypeScript console application developed as a team project. It is intended to help swimming pool ticket officers calculate prices and, in later progress stages, organize ticket sales records using Create, Read, Update, Delete, and Search features.
+Swimming Pool Ticket Management System is a TypeScript console application developed as a team project. Ticket officers can calculate visitor payments and create ticket types. Read, Update, Delete and Search are planned for later stages.
 
 ## Problem Description
 
@@ -21,14 +21,14 @@ Manual swimming pool ticket sales can lead to mistakes in calculating prices and
 1. Simplify swimming pool ticket price calculations.
 2. Calculate ticket prices based on the selected day and visitor category.
 3. Apply member discounts consistently.
-4. Develop CRUD and Search functions for transaction records in the following progress stages.
+4. Develop Create, Read, Update, Delete and Search for ticket records.
 5. Build a console application using the programming concepts required in the final examination.
 
-## Planned System Features
+## System Features
 
-| Feature | Intended behavior | Progress 2 status |
+| Feature | Intended behavior | Progress 3 status |
 | --- | --- | --- |
-| Create | Add a record with a unique ID | Placeholder; planned for Progress 3 |
+| Create | Add a record with a unique ID | **Implemented in menu 1** |
 | Read | Display all records and view details by ID | Placeholder; planned for Progress 4 |
 | Update | Edit an existing record | Placeholder; planned for Progress 5 |
 | Delete | Remove a record after confirmation | Placeholder; planned for Progress 5 |
@@ -38,7 +38,7 @@ Manual swimming pool ticket sales can lead to mistakes in calculating prices and
 
 ## Data Entities
 
-The current `src/index.ts` defines three arrays to hold future records. These arrays are empty at Progress 2; running the calculator does **not** save a transaction.
+All three arrays start empty. Menu 1 adds ticket types to `tickets` during the current session. Running the calculator does not add a transaction.
 
 | Entity | Properties defined in code |
 | --- | --- |
@@ -87,7 +87,7 @@ The main application lives in [`src/index.ts`](src/index.ts). Progress 2 introdu
 - Input validation for membership, day, and visitor category.
 - Explanatory comments in Indonesian as required by the lecturer.
 
-**Important:** CRUD and Search options currently display a placeholder message. They are not yet implemented, and no transaction records are saved.
+At the end of Progress 2, menu options 1–6 displayed placeholder messages.
 
 ### Progress 2 GitHub Evidence
 
@@ -100,6 +100,16 @@ The main application lives in [`src/index.ts`](src/index.ts). Progress 2 introdu
 - [PR #12 — Integrate the reports into main](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/12)
 
 The reports are in `docs/`. The Project Report includes the flowchart and test screenshot. The standalone flowchart is `swimming_pool_flowchart.png`. Their final contents should be checked by the team before submission.
+
+## Progress 3 — Create Ticket
+
+Menu 1 saves a ticket type and price in the `tickets` array for the current session. The program generates a unique ID and displays the saved ticket with Active status. In testing, Weekday at Rp20,000 received ID `TKT-0001`. Entering `-1000` for Weekend displayed a validation error and a prompt to return to the menu.
+
+- Ridho implemented Create Ticket and ID generation in [PR #15](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/15).
+- Melinda submitted ticket validation in [PR #16](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/16).
+- Ale integrated the validation in `src/index.ts`, tested menu 1, and [reviewed PR #16](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/16#pullrequestreview-6111095270).
+
+See the [Project Report](docs/UAS_T1A_Kelompok-01.docx) for both test screenshots and the [Progress 3 report](docs/UAS_T1A_Kelompok-01_Progress-3.docx) for the milestone summary.
 
 ## How to Install and Run
 
@@ -125,14 +135,16 @@ The application displays a menu headed:
 0. Exit
 ```
 
-## Manual Testing — Progress 2
+## Manual Testing — Progress 3
 
 Enter each response separately at the corresponding terminal prompt.
 
 | Test | Input sequence | Expected result |
 | --- | --- | --- |
 | Invalid menu input | `9` | Invalid menu message, then Enter prompt |
-| Future feature placeholder | `1` | Create Ticket is planned for a later progress |
+| Create (fresh session) | `1`, `Weekday`, `20000` | Active ticket `TKT-0001` is created |
+| Negative price | `1`, `Weekend`, `-1000` | Price error and Enter prompt |
+| Read placeholder | `2` | View All Tickets is planned for a later progress |
 | Member calculator | `7`, `yes`, `3`, `3` | Price Rp40,000; discount Rp4,000; total Rp36,000 |
 | Nonmember calculator | `7`, `no`, `1`, `1` | Price Rp15,000; discount Rp0; total Rp15,000 |
 | Exit | `0` | Goodbye message and program ends |
@@ -141,5 +153,6 @@ The main menu returns after each action other than Exit.
 
 ## Next Steps
 
-Progress 3: Create and input validation. Progress 4: Read all/by ID. Progress 5: Update and Delete. Progress 6: Search and completion of required loops and array operations. Progress 7: Final report, GitHub evidence, and demonstration readiness.
+Progress 4: Read all/by ID. Progress 5: Update and Delete. Progress 6: Search and completion of required loops and array operations. Progress 7: Final report, GitHub evidence, and demonstration readiness.
+
 
