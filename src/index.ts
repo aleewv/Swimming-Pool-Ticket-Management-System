@@ -135,9 +135,7 @@ function createTicket(): void {
   console.log("\n=== CREATE NEW TICKET ===");
 
   // Meminta petugas memasukkan jenis tiket
-  const ticketType: string = readline
-    .question("Enter ticket type: ")
-    .trim();
+  const ticketType: string = readline.question("Enter ticket type: ").trim();
 
   // Cek jenis tiket
   const typeError: string | null = validateTicketType(ticketType);
@@ -147,9 +145,7 @@ function createTicket(): void {
   }
 
   // Meminta petugas memasukkan harga tiket
-  const priceInput: string = readline
-    .question("Enter ticket price: ")
-    .trim();
+  const priceInput: string = readline.question("Enter ticket price: ").trim();
 
   // Cek harga tiket
   const priceError: string | null = validateTicketPrice(priceInput);
@@ -358,7 +354,29 @@ function startTicketOrder(): void {
     console.log("Invalid day choice! Please choose between 1 and 3.");
   }
 }
+function viewAllTickets(): void {
+  console.log("\n=== VIEW ALL TICKETS ===");
 
+  // Mengecek apakah data tiket masih kosong
+  if (tickets.length === 0) {
+    console.log("No tickets available yet. Please create a ticket first.");
+    return;
+  }
+
+  // Menampilkan setiap tiket menggunakan perulangan for...of
+  for (const ticket of tickets) {
+    const statusText: string = ticket.isActive ? "Active" : "Inactive";
+
+    console.log("============================");
+    console.log("Ticket ID   : " + ticket.ticketId);
+    console.log("Ticket Type : " + ticket.ticketType);
+    console.log("Price       : Rp" + ticket.price);
+    console.log("Status      : " + statusText);
+  }
+
+  console.log("============================");
+  console.log("Total tickets: " + tickets.length);
+}
 // Menampilkan detail satu tiket berdasarkan ID yang dimasukkan petugas
 function viewTicketById(): void {
   console.log("\n=== VIEW TICKET BY ID ===");
@@ -428,7 +446,7 @@ function main(): void {
         break;
 
       case "2":
-        showPendingFeature("View All Tickets");
+        viewAllTickets();
         break;
 
       case "3":
