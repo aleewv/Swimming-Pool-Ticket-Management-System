@@ -359,6 +359,28 @@ function startTicketOrder(): void {
   }
 }
 
+// Menampilkan detail satu tiket berdasarkan ID yang dimasukkan petugas
+function viewTicketById(): void {
+  console.log("\n=== VIEW TICKET BY ID ===");
+
+  if (tickets.length === 0) {
+    console.log("No tickets available yet. Please create a ticket first.");
+    return;
+  }
+
+  const id = readline.question("Enter ticket ID: ").trim().toUpperCase();
+  const ticket = tickets.find((item) => item.ticketId === id);
+  if (!ticket) {
+    console.log("Ticket ID not found.");
+    return;
+  }
+
+  console.log("Ticket ID   : " + ticket.ticketId);
+  console.log("Ticket Type : " + ticket.ticketType);
+  console.log("Price       : Rp" + ticket.price);
+  console.log("Status      : " + (ticket.isActive ? "Active" : "Inactive"));
+}
+
 // Fungsi 10: Menampilkan pesan untuk fitur yang belum dibuat
 function showPendingFeature(featureName: string): void {
   console.log("\n" + featureName + " is planned for a later progress.");
@@ -410,7 +432,7 @@ function main(): void {
         break;
 
       case "3":
-        showPendingFeature("View Ticket by ID");
+        viewTicketById();
         break;
 
       case "4":
