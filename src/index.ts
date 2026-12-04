@@ -354,6 +354,8 @@ function startTicketOrder(): void {
     console.log("Invalid day choice! Please choose between 1 and 3.");
   }
 }
+
+// Menampilkan seluruh tiket yang tersimpan
 function viewAllTickets(): void {
   console.log("\n=== VIEW ALL TICKETS ===");
 
@@ -377,6 +379,7 @@ function viewAllTickets(): void {
   console.log("============================");
   console.log("Total tickets: " + tickets.length);
 }
+
 // Menampilkan detail satu tiket berdasarkan ID yang dimasukkan petugas
 function viewTicketById(): void {
   console.log("\n=== VIEW TICKET BY ID ===");
@@ -397,6 +400,180 @@ function viewTicketById(): void {
   console.log("Ticket Type : " + ticket.ticketType);
   console.log("Price       : Rp" + ticket.price);
   console.log("Status      : " + (ticket.isActive ? "Active" : "Inactive"));
+}
+
+// Mengubah data tiket berdasarkan ID, input kosong = field tidak diubah
+function updateTicket(): void {
+  console.log("\n=== UPDATE TICKET ===");
+
+  // Cek apakah sudah ada data tiket
+  if (tickets.length === 0) {
+    console.log("No tickets available yet. Please create a ticket first.");
+    return;
+  }
+
+  // Meminta ID tiket yang akan diubah (huruf besar/kecil dianggap sama)
+  const id: string = readline.question("Enter ticket ID to update: ").trim();
+  const ticket: Ticket | undefined = tickets.find(
+    (item) => item.ticketId.toLowerCase() === id.toLowerCase(),
+  );
+
+  if (!ticket) {
+    console.log("Ticket ID not found.");
+    return;
+  }
+
+  // Menampilkan data lama
+  console.log("\nCurrent data:");
+  console.log("Ticket ID   : " + ticket.ticketId);
+  console.log("Ticket Type : " + ticket.ticketType);
+  console.log("Price       : Rp" + ticket.price);
+  console.log("Status      : " + (ticket.isActive ? "Active" : "Inactive"));
+  console.log("\n(Press Enter to keep the current value)");
+
+  // Nilai baru disimpan sementara dulu, supaya data asli tidak berubah
+  // kalau ada input yang tidak valid
+  let newType: string = ticket.ticketType;
+  let newPrice: number = ticket.price;
+  let newIsActive: boolean = ticket.isActive;
+
+  // --- Jenis tiket ---
+  const typeInput: string = readline
+    .question("New ticket type [" + ticket.ticketType + "]: ")
+    .trim();
+
+  if (typeInput !== "") {
+    const typeError: string | null = validateTicketType(typeInput);
+    if (typeError !== null) {
+      console.log("Invalid ticket type! " + typeError);
+      console.log("Update cancelled. No changes were saved.");
+      return;
+    }
+    newType = typeInput;
+  }
+
+  // --- Harga tiket ---
+  const priceInput: string = readline
+    .question("New ticket price [Rp" + ticket.price + "]: ")
+    .trim();
+
+  if (priceInput !== "") {
+    const priceError: string | null = validateTicketPrice(priceInput);
+    if (priceError !== null) {
+      console.log("Invalid ticket price! " + priceError);
+      console.log("Update cancelled. No changes were saved.");
+      return;
+    }
+    newPrice = Number(priceInput);
+  }
+
+  // --- Status tiket ---
+  const statusInput: string = readline
+    .question(
+      "New status (active/inactive) [" +
+        (ticket.isActive ? "Active" : "Inactive") +
+        "]: ",
+    )
+    .trim()
+    .toLowerCase();
+
+  if (statusInput !== "") {
+    if (statusInput !== "active" && statusInput !== "inactive") {
+      console.log("Invalid status! Please enter active or inactive.");
+      console.log("Update cancelled. No changes were saved.");
+      return;
+    }
+    newIsActive = statusInput === "active";
+  }
+
+  // Cek apakah ada perubahan sama sekali
+  if (
+    newType === ticket.ticketType &&
+    newPrice === ticket.price &&
+    newIsActive === ticket.isActive
+  ) {
+    console.log("\nNo changes were made.");
+    return;
+  }
+
+  // Semua input valid, baru simpan perubahan
+  ticket.ticketType = newType;
+  ticket.price = newPrice;
+  ticket.isActive = newIsActive;
+
+  // Menampilkan data setelah diperbarui
+  console.log("\nTicket successfully updated!");
+  console.log("============================");
+  console.log("Ticket ID   : " + ticket.ticketId);
+  console.log("Ticket Type : " + ticket.ticketType);
+  console.log("Price       : Rp" + ticket.price);
+  console.log("Status      : " + (ticket.isActive ? "Active" : "Inactive"));
+  console.log("============================");
+}
+
+// Menghapus tiket berdasarkan ID, dengan konfirmasi (Y/N) sebelum dihapus
+function deleteTicket(): void {
+  console.log("\n=== DELETE TICKET ===");
+
+  // Cek apakah sudah ada data tiket
+  if (tickets.length === 0) {
+    console.log("No tickets available yet. Please create a ticket first.");
+    return;
+  }
+
+  // Meminta ID tiket yang akan dihapus (huruf besar/kecil dianggap sama)
+  const id: string = readline.question("Enter ticket ID to delete: ").trim();
+
+  // Mencari posisi (index) tiket di dalam array
+  const ticketIndex: number = tickets.findIndex(
+    (item) => item.ticketId.toLowerCase() === id.toLowerCase(),
+  );
+
+  // Tampilkan pesan jika ID tidak ditemukan
+  if (ticketIndex === -1) {
+    console.log("Ticket ID " + (id === "" ? "(empty)" : id) + " not found.");
+    return;
+  }
+
+  const ticket = tickets[ticketIndex];
+  if (ticket === undefined) {
+    console.log("Ticket not found.");
+    return;
+  }
+
+  // Menampilkan data tiket yang akan dihapus
+  console.log("\nTicket to be deleted:");
+  console.log("============================");
+  console.log("Ticket ID   : " + ticket.ticketId);
+  console.log("Ticket Type : " + ticket.ticketType);
+  console.log("Price       : Rp" + ticket.price);
+  console.log("Status      : " + (ticket.isActive ? "Active" : "Inactive"));
+  console.log("============================");
+
+  // Meminta konfirmasi sampai jawabannya valid (Y/N)
+  let confirmation: string = "";
+  while (confirmation !== "y" && confirmation !== "n") {
+    confirmation = readline
+      .question("Are you sure you want to delete this ticket? (Y/N): ")
+      .trim()
+      .toLowerCase();
+
+    if (confirmation !== "y" && confirmation !== "n") {
+      console.log("Invalid input! Please answer Y or N.");
+    }
+  }
+
+  // Batal jika pengguna menjawab N
+  if (confirmation === "n") {
+    console.log("Deletion cancelled. The ticket was not deleted.");
+    return;
+  }
+
+  // Menghapus tiket dari array menggunakan splice() agar array tetap konsisten
+  tickets.splice(ticketIndex, 1);
+
+  console.log("\nTicket " + ticket.ticketId + " successfully deleted!");
+  console.log("Remaining tickets: " + tickets.length);
 }
 
 // Fungsi 10: Menampilkan pesan untuk fitur yang belum dibuat
@@ -454,11 +631,11 @@ function main(): void {
         break;
 
       case "4":
-        showPendingFeature("Update Ticket");
+        updateTicket();
         break;
 
       case "5":
-        showPendingFeature("Delete Ticket");
+        deleteTicket();
         break;
 
       case "6":
