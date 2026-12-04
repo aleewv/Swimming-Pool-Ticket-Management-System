@@ -511,6 +511,71 @@ function updateTicket(): void {
   console.log("============================");
 }
 
+// Menghapus tiket berdasarkan ID, dengan konfirmasi (Y/N) sebelum dihapus
+function deleteTicket(): void {
+  console.log("\n=== DELETE TICKET ===");
+
+  // Cek apakah sudah ada data tiket
+  if (tickets.length === 0) {
+    console.log("No tickets available yet. Please create a ticket first.");
+    return;
+  }
+
+  // Meminta ID tiket yang akan dihapus (huruf besar/kecil dianggap sama)
+  const id: string = readline.question("Enter ticket ID to delete: ").trim();
+
+  // Mencari posisi (index) tiket di dalam array
+  const ticketIndex: number = tickets.findIndex(
+    (item) => item.ticketId.toLowerCase() === id.toLowerCase(),
+  );
+
+  // Tampilkan pesan jika ID tidak ditemukan
+  if (ticketIndex === -1) {
+    console.log("Ticket ID " + (id === "" ? "(empty)" : id) + " not found.");
+    return;
+  }
+
+  const ticket = tickets[ticketIndex];
+  if (ticket === undefined) {
+    console.log("Ticket not found.");
+    return;
+  }
+
+  // Menampilkan data tiket yang akan dihapus
+  console.log("\nTicket to be deleted:");
+  console.log("============================");
+  console.log("Ticket ID   : " + ticket.ticketId);
+  console.log("Ticket Type : " + ticket.ticketType);
+  console.log("Price       : Rp" + ticket.price);
+  console.log("Status      : " + (ticket.isActive ? "Active" : "Inactive"));
+  console.log("============================");
+
+  // Meminta konfirmasi sampai jawabannya valid (Y/N)
+  let confirmation: string = "";
+  while (confirmation !== "y" && confirmation !== "n") {
+    confirmation = readline
+      .question("Are you sure you want to delete this ticket? (Y/N): ")
+      .trim()
+      .toLowerCase();
+
+    if (confirmation !== "y" && confirmation !== "n") {
+      console.log("Invalid input! Please answer Y or N.");
+    }
+  }
+
+  // Batal jika pengguna menjawab N
+  if (confirmation === "n") {
+    console.log("Deletion cancelled. The ticket was not deleted.");
+    return;
+  }
+
+  // Menghapus tiket dari array menggunakan splice() agar array tetap konsisten
+  tickets.splice(ticketIndex, 1);
+
+  console.log("\nTicket " + ticket.ticketId + " successfully deleted!");
+  console.log("Remaining tickets: " + tickets.length);
+}
+
 // Fungsi 10: Menampilkan pesan untuk fitur yang belum dibuat
 function showPendingFeature(featureName: string): void {
   console.log("\n" + featureName + " is planned for a later progress.");
@@ -570,7 +635,7 @@ function main(): void {
         break;
 
       case "5":
-        showPendingFeature("Delete Ticket");
+        deleteTicket();
         break;
 
       case "6":
