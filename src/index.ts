@@ -1,7 +1,7 @@
 import * as readline from "readline-sync";
 
 // Konstanta diskon member untuk perhitungan harga tiket
-const MEMBER_DISCOUNT: number = 0.1;
+const MEMBER_DISCOUNT: number = 10 / 100;
 
 // Entitas utama tiket untuk fitur CRUD pada progress berikutnya
 interface Ticket {
@@ -123,7 +123,7 @@ function generateTicketId(): string {
 
   do {
     ticketId = "TKT-" + String(ticketIdCounter).padStart(4, "0");
-    ticketIdCounter++;
+    ticketIdCounter += 1;
   } while (isTicketIdDuplicate(ticketId));
 
   return ticketId;
@@ -247,11 +247,14 @@ function applyCategoryAdjustment(
 // Fungsi 6: Menghitung diskon member jika memenuhi syarat
 // Disempurnakan oleh M. Ridho Alfaridzi Nasution
 function calculateMemberDiscount(price: number, isMember: boolean): number {
+  let discount: number = 0;
+
   if (isMember && price >= 30000) {
-    return price * MEMBER_DISCOUNT;
+    discount = price;
+    discount *= MEMBER_DISCOUNT;
   }
 
-  return 0;
+  return discount;
 }
 
 // Fungsi 7: Menghitung total pembayaran akhir
@@ -378,6 +381,21 @@ function viewAllTickets(): void {
 
   console.log("============================");
   console.log("Total tickets: " + tickets.length);
+  // Menghitung rata-rata harga tiket
+  // Dikerjakan oleh Ossamah Ale Ibaraja
+  let averagePrice: number = 0;
+
+  for (let i: number = 0; i < tickets.length; i++) {
+    averagePrice += tickets[i]!.price;
+  }
+
+  averagePrice /= tickets.length;
+
+  if (averagePrice % 1 === 0) {
+    console.log("Average ticket price: Rp" + averagePrice);
+  } else {
+    console.log("Average ticket price: Rp" + averagePrice.toFixed(2));
+  }
 }
 
 // Menampilkan detail satu tiket berdasarkan ID yang dimasukkan petugas
@@ -389,7 +407,10 @@ function viewTicketById(): void {
     return;
   }
 
-  const id: string = readline.question("Enter ticket ID: ").trim().toUpperCase();
+  const id: string = readline
+    .question("Enter ticket ID: ")
+    .trim()
+    .toUpperCase();
   const ticket: Ticket | undefined = tickets.find(
     (item) => item.ticketId.toUpperCase() === id,
   );
