@@ -151,8 +151,58 @@ Enter each response separately at the corresponding terminal prompt.
 
 The main menu returns after each action other than Exit.
 
-## Next Steps
+## Progress 4: Read all/by ID. 
+Menus 2 and 3 replace the earlier placeholders. Both show a friendly message when no tickets exist yet.
 
-Progress 4: Read all/by ID. Progress 5: Update and Delete. Progress 6: Search and completion of required loops and array operations. Progress 7: Final report, GitHub evidence, and demonstration readiness.
+Menu 2 — View All Tickets (viewAllTickets)
+
+Loops through the tickets array with for...of and prints the ID, type, price and status (Active / Inactive) of each ticket.
+Prints the total number of tickets.
+Calculates the average ticket price with a for loop. The result is shown as a whole number when possible, otherwise with 2 decimal places. This part was contributed by Ossamah Ale Ibaraja (marked in the code comments).
+
+Menu 3 — View Ticket by ID (viewTicketById)
+
+Asks for a ticket ID, trims it and compares it case-insensitively.
+Uses Array.find() to locate the ticket and shows its details.
+Shows Ticket ID not found. when there is no match.
+
+Example output of menu 2 with two tickets:
+============================
+Ticket ID   : TKT-0001
+Ticket Type : Weekday
+Price       : Rp20000
+Status      : Active
+============================
+Ticket ID   : TKT-0002
+Ticket Type : Weekend
+Price       : Rp30000
+Status      : Active
+============================
+Total tickets: 2
+Average ticket price: Rp25000
+
+## Progress 5: Update and Delete. 
+
+Menu 4 — Update Ticket (updateTicket)
+
+Finds the ticket by ID with Array.find() (case-insensitive) and shows its current data.
+Asks for a new ticket type, price and status (active / inactive). Pressing Enter keeps the current value.
+Validates each new value with the shared validation functions.
+Holds new values in temporary variables first, so an invalid input cancels the whole update and nothing is changed.
+Prints No changes were made. when every field is left unchanged.
+Otherwise saves the changes and displays the updated ticket
+
+Menu 5 — Delete Ticket (deleteTicket)
+
+Finds the ticket's position with Array.findIndex() (case-insensitive ID).
+Displays the ticket that is about to be deleted.
+Asks Y/N in a loop until the answer is valid.
+N cancels the deletion. Y removes the ticket with Array.splice() and shows the remaining ticket count.
+
+## Progress 6: Search and completion of required loops and array operations. 
+
+
+
+## Progress 7: Final report, GitHub evidence, and demonstration readiness.
 
 
