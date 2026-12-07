@@ -389,17 +389,21 @@ function viewTicketById(): void {
     return;
   }
 
-  const id = readline.question("Enter ticket ID: ").trim().toUpperCase();
-  const ticket = tickets.find((item) => item.ticketId === id);
+  const id: string = readline.question("Enter ticket ID: ").trim().toUpperCase();
+  const ticket: Ticket | undefined = tickets.find(
+    (item) => item.ticketId.toUpperCase() === id,
+  );
   if (!ticket) {
     console.log("Ticket ID not found.");
     return;
   }
 
+  console.log("============================");
   console.log("Ticket ID   : " + ticket.ticketId);
   console.log("Ticket Type : " + ticket.ticketType);
   console.log("Price       : Rp" + ticket.price);
   console.log("Status      : " + (ticket.isActive ? "Active" : "Inactive"));
+  console.log("============================");
 }
 
 // Mengubah data tiket berdasarkan ID, input kosong = field tidak diubah
@@ -535,7 +539,7 @@ function deleteTicket(): void {
     return;
   }
 
-  const ticket = tickets[ticketIndex];
+  const ticket: Ticket | undefined = tickets[ticketIndex];
   if (ticket === undefined) {
     console.log("Ticket not found.");
     return;
@@ -576,9 +580,136 @@ function deleteTicket(): void {
   console.log("Remaining tickets: " + tickets.length);
 }
 
-// Fungsi 10: Menampilkan pesan untuk fitur yang belum dibuat
-function showPendingFeature(featureName: string): void {
-  console.log("\n" + featureName + " is planned for a later progress.");
+// Fungsi 10: Mencari tiket berdasarkan kata kunci (case-insensitive) dan filter tambahan (status & rentang harga)
+function searchTicket(): void {
+  console.log("\n=== SEARCH TICKET ===");
+
+  // Cek apakah sudah ada data tiket yang tersimpan
+  if (tickets.length === 0) {
+    console.log("No tickets available yet. Please create a ticket first.");
+    return;
+  }
+
+  // 1. Input kata kunci pencarian (case-insensitive, tekan Enter untuk semua kata kunci)
+  const keywordInput: string = readline
+    .question("Enter keyword (Ticket Type or ID, press Enter for all): ")
+    .trim()
+    .toLowerCase();
+
+  // 2. Filter tambahan 1: Status tiket (all / active / inactive)
+  const statusInput: string = readline
+    .question("Filter by status (all/active/inactive) [all]: ")
+    .trim()
+    .toLowerCase();
+
+  const statusFilter: string = statusInput === "" ? "all" : statusInput;
+
+  if (
+    statusFilter !== "all" &&
+    statusFilter !== "active" &&
+    statusFilter !== "inactive"
+  ) {
+    console.log(
+      "Invalid status filter! Please enter all, active, or inactive.",
+    );
+    return;
+  }
+
+  // 3. Filter tambahan 2: Rentang harga (Minimum & Maximum Price, opsional)
+  const minPriceInput: string = readline
+    .question("Enter minimum price (press Enter to skip): ")
+    .trim();
+
+  let minPrice: number | null = null;
+  if (minPriceInput !== "") {
+    const parsedMin: number = Number(minPriceInput);
+    if (
+      !Number.isFinite(parsedMin) ||
+      parsedMin < 0 ||
+      !Number.isInteger(parsedMin)
+    ) {
+      console.log(
+        "Invalid minimum price! Please enter a non-negative whole number.",
+      );
+      return;
+    }
+    minPrice = parsedMin;
+  }
+
+  const maxPriceInput: string = readline
+    .question("Enter maximum price (press Enter to skip): ")
+    .trim();
+
+  let maxPrice: number | null = null;
+  if (maxPriceInput !== "") {
+    const parsedMax: number = Number(maxPriceInput);
+    if (
+      !Number.isFinite(parsedMax) ||
+      parsedMax < 0 ||
+      !Number.isInteger(parsedMax)
+    ) {
+      console.log(
+        "Invalid maximum price! Please enter a non-negative whole number.",
+      );
+      return;
+    }
+    maxPrice = parsedMax;
+  }
+
+  // Validasi jika harga minimum lebih besar dari harga maksimum
+  if (minPrice !== null && maxPrice !== null && minPrice > maxPrice) {
+    console.log(
+      "Invalid price range! Minimum price cannot be greater than maximum price.",
+    );
+    return;
+  }
+
+  // Menyaring tiket berdasarkan kata kunci, status, dan rentang harga
+  const searchResults: Ticket[] = tickets.filter((ticket) => {
+    // Pencocokan kata kunci secara case-insensitive pada ticketType atau ticketId
+    const matchesKeyword: boolean =
+      keywordInput === "" ||
+      ticket.ticketType.toLowerCase().includes(keywordInput) ||
+      ticket.ticketId.toLowerCase().includes(keywordInput);
+
+    // Pencocokan filter status
+    const matchesStatus: boolean =
+      statusFilter === "all" ||
+      (statusFilter === "active" && ticket.isActive) ||
+      (statusFilter === "inactive" && !ticket.isActive);
+
+    // Pencocokan filter rentang harga
+    const matchesMinPrice: boolean =
+      minPrice === null || ticket.price >= minPrice;
+    const matchesMaxPrice: boolean =
+      maxPrice === null || ticket.price <= maxPrice;
+
+    return (
+      matchesKeyword && matchesStatus && matchesMinPrice && matchesMaxPrice
+    );
+  });
+
+  // Menampilkan pesan jika tidak ada hasil yang ditemukan
+  if (searchResults.length === 0) {
+    console.log("\nNo tickets found matching your search criteria.");
+    console.log("Total results found: 0");
+    return;
+  }
+
+  // Menampilkan daftar tiket yang ditemukan beserta jumlah hasilnya
+  console.log("\nSearch results:");
+  for (const ticket of searchResults) {
+    const statusText: string = ticket.isActive ? "Active" : "Inactive";
+
+    console.log("============================");
+    console.log("Ticket ID   : " + ticket.ticketId);
+    console.log("Ticket Type : " + ticket.ticketType);
+    console.log("Price       : Rp" + ticket.price);
+    console.log("Status      : " + statusText);
+  }
+
+  console.log("============================");
+  console.log("Total results found: " + searchResults.length);
 }
 
 // Fungsi 11: Menampilkan menu utama dan jumlah data yang tersimpan
@@ -639,7 +770,7 @@ function main(): void {
         break;
 
       case "6":
-        showPendingFeature("Search Ticket");
+        searchTicket();
         break;
 
       case "7":
