@@ -5,123 +5,35 @@ T1A — Group 01 | D3 Information Technology, Universitas Brawijaya
 
 ## Project Overview
 
-Swimming Pool Ticket Management System is a TypeScript console application developed as a team project. Ticket officers can calculate visitor payments and create ticket types. Read, Update, Delete and Search are planned for later stages.
+The Swimming Pool Ticket Management System is a TypeScript console application for ticket officers. Officers can manage the pool's ticket price list and calculate a visitor's payment.
+
+Each ticket record represents a **ticket type**, such as Weekday or Weekend. The program keeps these records in memory during the current session. When the program restarts, the ticket list starts empty again.
 
 ## Problem Description
 
-Manual swimming pool ticket sales can lead to mistakes in calculating prices and recording transactions. The planned system helps staff select the day, visitor category, and membership status, then calculate the correct payment. Future progress stages will add transaction storage and management.
+Ticket officers need to keep track of available ticket types and calculate admission prices consistently. The program provides a searchable price list and a calculator that applies day rates, visitor category adjustments, and member discounts.
 
 ## System Users
 
-- **Administrator:** Manages ticket records and monitors sales data (planned).
-- **Ticket Officer:** Calculates ticket prices and records customer purchases (record management planned).
+- **Ticket officer:** Creates, views, updates, deletes, and searches ticket types. The officer also uses the calculator to check a visitor's payment.
 
 ## Project Objectives
 
-1. Simplify swimming pool ticket price calculations.
-2. Calculate ticket prices based on the selected day and visitor category.
-3. Apply member discounts consistently.
-4. Develop Create, Read, Update, Delete and Search for ticket records.
-5. Build a console application using the programming concepts required in the final examination.
-
-## System Features
-
-| Feature | Intended behavior | Progress 3 status |
-| --- | --- | --- |
-| Create | Add a record with a unique ID | **Implemented in menu 1** |
-| Read | Display all records and view details by ID | Placeholder; planned for Progress 4 |
-| Update | Edit an existing record | Placeholder; planned for Progress 5 |
-| Delete | Remove a record after confirmation | Placeholder; planned for Progress 5 |
-| Search | Search records and apply an additional filter | Placeholder; planned for Progress 6 |
-| Calculate Ticket Price | Calculate the amount due with category adjustments and discounts | **Implemented** |
-| Exit | Stop the menu loop | **Implemented** |
-
-## Data Entities
-
-All three arrays start empty. Menu 1 adds ticket types to `tickets` during the current session. Running the calculator does not add a transaction.
-
-| Entity | Properties defined in code |
-| --- | --- |
-| `Ticket` | `ticketId`, `ticketType`, `price`, `isActive` |
-| `Customer` | `customerId`, `customerName` |
-| `Transaction` | `transactionId`, `ticketId`, `customerId`, `quantity`, `totalPrice` |
-
-A separate `TicketCalculation` interface holds member status, day/category selections, price, discount, and total payment for one calculation. The entity and workflow design may be refined as CRUD is implemented; related documentation should be updated consistently.
-
-## Pricing Rules (Current Calculator)
-
-| Selection | Price or adjustment |
-| --- | ---: |
-| Weekday | Rp20,000 |
-| Weekend | Rp30,000 |
-| Holiday | Rp40,000 |
-| Child | −Rp5,000 |
-| Student | −Rp3,000 |
-| Adult | No reduction |
-| Member discount | 10% only if adjusted price is at least Rp30,000 |
-
-Membership accepts `yes` or `no`. Day and category choices accept `1`, `2`, or `3`.
-
-## Team Members and Progress 1 Contributions
-
-| Name | Student ID (NIM) | GitHub | Verified Progress 1 contribution |
-| --- | --- | --- | --- |
-| M. Ridho Alfaridzi Nasution (Team Leader) | 263140700111027 | [@dhoengineer](https://github.com/dhoengineer) | Project proposal and team responsibilities — [PR #4](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/4) |
-| Ossamah Ale Ibaraja | 263140707111047 | [@aleewv](https://github.com/aleewv) | Repository & Setup: created the `Hello console` entry point, configured TypeScript, and organized the reports — [PR #1](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/1), [PR #2](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/2), [PR #6](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/6) |
-| Melinda Sri Cahyani Situmorang | 263140700111004 | [@gargantua-rus](https://github.com/gargantua-rus) | Initial reports uploaded — [Project Report commit](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/commit/ac4aabe), [Progress Report commit](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/commit/6f18569) |
-
-The Progress 1 milestone initially used a `Hello console` entry point. That entry point has since been replaced by the Progress 2 main menu.
-
-## Progress 2 — Main Menu and Ticket Calculator
-
-**Deadline:** Friday, 27 November 2026, 23:59 WIB.
-
-Ossamah Ale Ibaraja implemented the repeating menu and ticket calculator in [PR #7](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/7). Melinda uploaded the [flowchart](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/commit/cbfafce), and Ridho added [contributor comments](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/commit/313bd2e).
-
-The main application lives in [`src/index.ts`](src/index.ts). Progress 2 introduces:
-
-- A repeating main menu using `while` and `switch`, with options 1–7 and Exit (`0`).
-- A message for invalid menu choices and a pause before returning to the menu.
-- Typed interfaces, arrays for planned data storage, and ten typed functions.
-- A working ticket price calculator based on the existing UTS logic.
-- Input validation for membership, day, and visitor category.
-- Explanatory comments in Indonesian as required by the lecturer.
-
-At the end of Progress 2, menu options 1–6 displayed placeholder messages.
-
-### Progress 2 GitHub Evidence
-
-- [PR #7 — Main menu and calculator](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/7)
-- [PR #8 — Synchronize existing Progress 1 content into develop](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/8)
-- [PR #9 — Integrate Progress 2 into main](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/9)
-
-- [PR #10 — Update the report, README and flowchart](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/10)
-- [PR #11 — Revise both reports in develop](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/11)
-- [PR #12 — Integrate the reports into main](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/12)
-
-The reports are in `docs/`. The Project Report includes the flowchart and test screenshot. The standalone flowchart is `swimming_pool_flowchart.png`. Their final contents should be checked by the team before submission.
-
-## Progress 3 — Create Ticket
-
-Menu 1 saves a ticket type and price in the `tickets` array for the current session. The program generates a unique ID and displays the saved ticket with Active status. In testing, Weekday at Rp20,000 received ID `TKT-0001`. Entering `-1000` for Weekend displayed a validation error and a prompt to return to the menu.
-
-- Ridho implemented Create Ticket and ID generation in [PR #15](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/15).
-- Melinda submitted ticket validation in [PR #16](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/16).
-- Ale integrated the validation in `src/index.ts`, tested menu 1, and [reviewed PR #16](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/16#pullrequestreview-6111095270).
-
-See the [Project Report](docs/UAS_T1A_Kelompok-01.docx) for both test screenshots and the [Progress 3 report](docs/UAS_T1A_Kelompok-01_Progress-3.docx) for the milestone summary.
+1. Manage ticket types, prices, and availability in one console application.
+2. Find ticket records by ID or search for them using keywords and filters.
+3. Calculate visitor payments based on the day, visitor category, and membership status.
+4. Apply the programming concepts required in the final examination.
 
 ## How to Install and Run
 
-From the project root:
+Install Node.js and npm. Open a terminal in the project folder that contains `package.json`, then run:
 
 ```bash
 npm install
-npx tsc
-node dist/index.js
+npx ts-node src/index.ts
 ```
 
-The application displays a menu headed:
+The program displays the following menu:
 
 ```text
 === SWIMMING POOL TICKET MANAGEMENT ===
@@ -135,74 +47,159 @@ The application displays a menu headed:
 0. Exit
 ```
 
-## Manual Testing — Progress 3
+For a first test, select `1`, enter `Weekday` as the ticket type, and enter `20000` as the price. Press Enter to return to the menu, then select `2` to see the saved record.
 
-Enter each response separately at the corresponding terminal prompt.
+## System Features
 
-| Test | Input sequence | Expected result |
-| --- | --- | --- |
-| Invalid menu input | `9` | Invalid menu message, then Enter prompt |
-| Create (fresh session) | `1`, `Weekday`, `20000` | Active ticket `TKT-0001` is created |
-| Negative price | `1`, `Weekend`, `-1000` | Price error and Enter prompt |
-| Read placeholder | `2` | View All Tickets is planned for a later progress |
-| Member calculator | `7`, `yes`, `3`, `3` | Price Rp40,000; discount Rp4,000; total Rp36,000 |
-| Nonmember calculator | `7`, `no`, `1`, `1` | Price Rp15,000; discount Rp0; total Rp15,000 |
-| Exit | `0` | Goodbye message and program ends |
+| Menu | Feature                | What it does                                                                                                                      |
+| ---- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | Create Ticket          | Saves a ticket type and price, generates a unique ID such as `TKT-0001`, and sets the initial status to Active.                   |
+| 2    | View All Tickets       | Displays the ID, type, price, and status of each saved ticket. If tickets exist, it also shows the total count and average price. |
+| 3    | View Ticket by ID      | Displays one ticket by its ID. The search accepts uppercase and lowercase letters.                                                |
+| 4    | Update Ticket          | Updates a ticket's type, price, or Active/Inactive status. Press Enter to keep a field's current value.                           |
+| 5    | Delete Ticket          | Shows the selected ticket and asks for confirmation. `Y` deletes it and `N` cancels.                                              |
+| 6    | Search Ticket          | Searches by ticket type or ID and supports filters for status, minimum price, and maximum price. Displays the number of matches.  |
+| 7    | Calculate Ticket Price | Calculates one visitor's payment using the day, visitor category, and membership status.                                          |
+| 0    | Exit                   | Displays a goodbye message and closes the application.                                                                            |
 
-The main menu returns after each action other than Exit.
+## Data Entities
 
-## Progress 4: Read all/by ID. 
-Menus 2 and 3 replace the earlier placeholders. Both show a friendly message when no tickets exist yet.
+| Entity        | Properties defined in the code                                      |
+| ------------- | ------------------------------------------------------------------- |
+| `Ticket`      | `ticketId`, `ticketType`, `price`, `isActive`                       |
+| `Customer`    | `customerId`, `customerName`                                        |
+| `Transaction` | `transactionId`, `ticketId`, `customerId`, `quantity`, `totalPrice` |
 
-Menu 2 — View All Tickets (viewAllTickets)
+The `tickets`, `customers`, and `transactions` arrays start empty. Menu 1 adds ticket types to `tickets`. A separate `TicketCalculation` interface holds the inputs and results for one calculation. Using menu 7 does not create a customer or transaction record.
 
-Loops through the tickets array with for...of and prints the ID, type, price and status (Active / Inactive) of each ticket.
-Prints the total number of tickets.
-Calculates the average ticket price with a for loop. The result is shown as a whole number when possible, otherwise with 2 decimal places. This part was contributed by Ossamah Ale Ibaraja (marked in the code comments).
+## Pricing Rules
 
-Menu 3 — View Ticket by ID (viewTicketById)
+Menu 7 uses the day rates below. It can run even when the ticket list is empty. Editing a price in menu 4 changes the saved ticket record; the calculator continues to use its own day rates.
 
-Asks for a ticket ID, trims it and compares it case-insensitively.
-Uses Array.find() to locate the ticket and shows its details.
-Shows Ticket ID not found. when there is no match.
+| Selection       |                                                 Price or adjustment |
+| --------------- | ------------------------------------------------------------------: |
+| Weekday         |                                                            Rp20,000 |
+| Weekend         |                                                            Rp30,000 |
+| Holiday         |                                                            Rp40,000 |
+| Child           |                                                    Subtract Rp5,000 |
+| Student         |                                                    Subtract Rp3,000 |
+| Adult           |                                                        No reduction |
+| Member discount | 10% if the price after the category adjustment is at least Rp30,000 |
 
-Example output of menu 2 with two tickets:
-============================
-Ticket ID   : TKT-0001
-Ticket Type : Weekday
-Price       : Rp20000
-Status      : Active
-============================
-Ticket ID   : TKT-0002
-Ticket Type : Weekend
-Price       : Rp30000
-Status      : Active
-============================
-Total tickets: 2
-Average ticket price: Rp25000
+For example, an adult member visiting on a holiday has a price of Rp40,000, a discount of Rp4,000, and a final payment of Rp36,000.
 
-## Progress 5: Update and Delete. 
+## Team Members and Progress 1 Contributions
 
-Menu 4 — Update Ticket (updateTicket)
+| Name                                      | Student ID (NIM) | GitHub                                             | Progress 1 contribution                                                                                                                                                                                                                                                                                                                      |
+| ----------------------------------------- | ---------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M. Ridho Alfaridzi Nasution (Team Leader) | 263140700111027  | [@dhoengineer](https://github.com/dhoengineer)     | Project proposal and team responsibilities — [PR #4](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/4)                                                                                                                                                                                                                |
+| Ossamah Ale Ibaraja                       | 263140707111047  | [@aleewv](https://github.com/aleewv)               | Created the `Hello console` entry point, configured TypeScript, and organized reports — [PR #1](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/1), [PR #2](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/2), [PR #6](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/6) |
+| Melinda Sri Cahyani Situmorang            | 263140700111004  | [@gargantua-rus](https://github.com/gargantua-rus) | Uploaded the initial reports — [Project Report commit](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/commit/ac4aabe), [Progress Report commit](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/commit/6f18569)                                                                                           |
 
-Finds the ticket by ID with Array.find() (case-insensitive) and shows its current data.
-Asks for a new ticket type, price and status (active / inactive). Pressing Enter keeps the current value.
-Validates each new value with the shared validation functions.
-Holds new values in temporary variables first, so an invalid input cancels the whole update and nothing is changed.
-Prints No changes were made. when every field is left unchanged.
-Otherwise saves the changes and displays the updated ticket
+Progress 1 used a `Hello console` entry point to check the project setup. In Progress 2, the team replaced it with the main menu.
 
-Menu 5 — Delete Ticket (deleteTicket)
+## Progress 2 — Main Menu and Ticket Calculator
 
-Finds the ticket's position with Array.findIndex() (case-insensitive ID).
-Displays the ticket that is about to be deleted.
-Asks Y/N in a loop until the answer is valid.
-N cancels the deletion. Y removes the ticket with Array.splice() and shows the remaining ticket count.
+**Deadline:** Friday, 27 November 2026, 23:59 WIB.
 
-## Progress 6: Search and completion of required loops and array operations. 
+Ale implemented the repeating main menu and ticket calculator in [PR #7](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/7). Melinda uploaded the [flowchart](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/commit/cbfafce), and Ridho added [contributor comments](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/commit/313bd2e).
 
+At this stage, `src/index.ts` included:
 
+- A repeating menu using `while` and `switch`.
+- An invalid-choice message and a pause before returning to the menu.
+- Typed interfaces, arrays, and ten typed functions.
+- A working calculator based on the original midterm project.
+- Input validation for membership, day, and visitor category.
+- Explanatory comments in Indonesian.
 
-## Progress 7: Final report, GitHub evidence, and demonstration readiness.
+At the end of Progress 2, menu 7 ran the calculator. Menus 1–6 displayed placeholder messages.
 
+### Progress 2 GitHub Evidence
 
+- [PR #7 — Main menu and calculator](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/7)
+- [PR #8 — Synchronize Progress 1 content into develop](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/8)
+- [PR #9 — Integrate Progress 2 into main](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/9)
+- [PR #10 — Update the report, README, and flowchart](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/10)
+- [PR #11 — Revise both reports in develop](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/11)
+- [PR #12 — Integrate the reports into main](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/12)
+
+## Progress 3 — Create Ticket
+
+Menu 1 introduced ticket creation. The officer enters a ticket type and price, and the program generates an ID, sets the status to Active, and saves the record using `tickets.push()`.
+
+- Ridho implemented ticket creation and ID generation in [PR #15](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/15).
+- Melinda submitted ticket validation in [PR #16](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/16).
+- Ale integrated the validation into `src/index.ts`, tested menu 1, and [reviewed PR #16](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/16#pullrequestreview-6111095270).
+
+### Manual Testing at Progress 3
+
+| Test                             | Input                   | Expected result at that stage                                   |
+| -------------------------------- | ----------------------- | --------------------------------------------------------------- |
+| Invalid menu                     | `9`                     | The program displays an invalid-choice message.                 |
+| Create ticket in a fresh session | `1`, `Weekday`, `20000` | The program creates `TKT-0001` with Active status.              |
+| Negative price                   | `1`, `Weekend`, `-1000` | The program displays a price error.                             |
+| Read placeholder                 | `2`                     | At Progress 3, the program displayed a pending-feature message. |
+| Member calculator                | `7`, `yes`, `3`, `3`    | Price Rp40,000, discount Rp4,000, total Rp36,000.               |
+| Nonmember calculator             | `7`, `no`, `1`, `1`     | Price Rp15,000, discount Rp0, total Rp15,000.                   |
+| Exit                             | `0`                     | The program displays a goodbye message and ends.                |
+
+The [Progress 3 report](docs/UAS_T1A_Kelompok-01_Progress-3.docx) records this milestone.
+
+## Progress 4 — View All Tickets and View Ticket by ID
+
+Menu 2 introduced `viewAllTickets()`. It loops through the `tickets` array with `for...of`, displays each ticket's ID, type, price, and status, and prints the total number of tickets.
+
+Menu 3 introduced `viewTicketById()`. It trims the ID entered by the officer and uses `find()` to locate the matching ticket. For example, `tkt-0001` can match `TKT-0001`. If the ID does not match a record, the program displays `Ticket ID not found.`
+
+Both menus display a message when the ticket list is empty.
+
+## Progress 5 — Update and Delete
+
+**Menu 4 — Update Ticket.** Ridho implemented updates by ID. The officer can change the ticket type, price, or status. Pressing Enter keeps the current value. The program validates the proposed changes before saving them.
+
+**Menu 5 — Delete Ticket.** Melinda implemented deletion with confirmation. The program uses `findIndex()` to locate the ticket and displays its details. Entering `N` cancels the operation. Entering `Y` removes one record using `splice()` and displays the remaining ticket count.
+
+Ale integrated and tested both features in `src/index.ts`.
+
+- [Melinda's ticket deletion commit](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/commit/bcdd6c83)
+- [Ale's integration commit](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/commit/2b19334b)
+- [PR #25 — Integrate Update and Delete into main](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/25)
+- [PR #26 — Finalize Progress 5 documentation](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/26)
+
+## Progress 6 — Search Ticket and Average Ticket Price
+
+**Menu 6 — Search Ticket.** Ridho implemented keyword search by ticket type or ID. The search ignores letter case and supports optional status and price filters. The program uses `filter()` to collect matching tickets, displays their details, and prints the result count. If nothing matches, it displays `No tickets found matching your search criteria.` and `Total results found: 0`.
+
+**Menu 2 — Average ticket price.** Ale added a `for` loop that adds up the saved prices and divides the sum by the number of tickets. For example, Weekday at Rp20,000 and Weekend at Rp30,000 give an average of Rp25,000. Ale also tested the integrated search feature.
+
+- [Ridho's Search Ticket commit](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/commit/e157f365)
+- [Ale's arithmetic and ticket statistics commit](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/commit/b67fdf4)
+- [PR #27 — Complete Progress 6 Integration](https://github.com/aleewv/Swimming-Pool-Ticket-Management-System/pull/27)
+
+## Progress 7 — Final Report, README, and Project Backup
+
+| Team member                    | Assigned task                                                                                                |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| M. Ridho Alfaridzi Nasution    | Check CRUD and Search, test the final program, and verify the programming requirements.                      |
+| Melinda Sri Cahyani Situmorang | Finalize the Project Report, including the flowchart, material mapping, team contributions, and screenshots. |
+| Ossamah Ale Ibaraja            | Update the README and prepare the final project ZIP without `node_modules`.                                  |
+
+Each member prepares to explain and modify their own code during the demonstration.
+
+## Screenshots
+
+### Menu 2 — View All Tickets
+
+![Ticket list and average price](docs/screenshots/view-all)
+
+### Menu 6 — Search Ticket
+
+![Search results for WEEK](docs/screenshots/search-ticket)
+
+## Project Files
+
+- [Main program](src/index.ts)
+- [Project Report](docs/UAS_T1A_Kelompok-01.docx)
+- [Project flowchart](swimming_pool_flowchart.png)
+- [Reports folder](docs/)
