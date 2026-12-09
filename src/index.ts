@@ -1,9 +1,60 @@
 import * as readline from "readline-sync";
 
-// Konstanta diskon member untuk perhitungan harga tiket
+/*
+ * ============================================================
+ *  SWIMMING POOL TICKET MANAGEMENT SYSTEM
+ *  UAS Dasar-Dasar Pemrograman - Kelompok 01 (T1A)
+ * ============================================================
+ *  Cara menjalankan : npm install
+ *                     npx ts-node src/index.ts
+ *
+ *  Pemetaan persyaratan materi (UTS & materi baru):
+ *  - Operator aritmetika (+ - * / %)  : generateTicketId, calculateAveragePrice,
+ *                                       calculateMemberDiscount, calculateTotalPayment
+ *  - Operator perbandingan            : validateTicketPrice, calculateMemberDiscount, dll.
+ *  - Operator logika (&& || !)        : startTicketOrder, filterTickets, isValidChoice
+ *  - Assignment gabungan (+= -= *= /=): generateTicketId (+=), applyCategoryAdjustment (-=),
+ *                                       calculateMemberDiscount (*=), calculateAveragePrice (/=)
+ *  - if / else if (compound condition): validateTicketPrice, startTicketOrder, searchTicket
+ *  - switch (>= 3 case + default)      : getDayPrice, applyCategoryAdjustment, main
+ *  - Nested if 3 tingkat               : startTicketOrder
+ *  - Tipe data & variabel              : string, number, boolean, const, let
+ *  - Perulangan                        : for (calculateAveragePrice), while (main),
+ *                                        do...while (generateTicketId),
+ *                                        for...of (viewAllTickets), forEach (createTicket)
+ *  - Array of object                   : push (createTicket), find (findTicketById),
+ *                                        findIndex (deleteTicket), filter (filterTickets),
+ *                                        splice (deleteTicket)
+ * ============================================================
+ */
+
+// ============================================================
+// BAGIAN 1: KONSTANTA
+// ============================================================
+
+// Diskon member dalam bentuk desimal (10%)
 const MEMBER_DISCOUNT: number = 10 / 100;
 
-// Entitas utama tiket untuk fitur CRUD pada progress berikutnya
+// Harga minimum (setelah penyesuaian kategori) agar member mendapat diskon
+const MEMBER_MIN_PRICE: number = 30000;
+
+// Harga dasar tiket berdasarkan jenis hari
+const WEEKDAY_PRICE: number = 20000;
+const WEEKEND_PRICE: number = 30000;
+const HOLIDAY_PRICE: number = 40000;
+
+// Potongan harga berdasarkan kategori pengunjung
+const CHILD_DEDUCTION: number = 5000;
+const STUDENT_DEDUCTION: number = 3000;
+
+// Garis pemisah untuk tampilan data tiket di terminal
+const SEPARATOR: string = "============================";
+
+// ============================================================
+// BAGIAN 2: DEFINISI ENTITAS (INTERFACE)
+// ============================================================
+
+// Entitas utama tiket untuk fitur CRUD dan Search
 interface Ticket {
   ticketId: string;
   ticketType: string;
@@ -37,6 +88,10 @@ interface TicketCalculation {
   totalPayment: number;
 }
 
+// ============================================================
+// BAGIAN 3: PENYIMPANAN DATA (DI MEMORI SELAMA PROGRAM BERJALAN)
+// ============================================================
+
 // Array untuk menyimpan data pada fitur CRUD dan Search
 const tickets: Ticket[] = [];
 const customers: Customer[] = [];
@@ -44,6 +99,78 @@ const transactions: Transaction[] = [];
 
 // Variabel untuk menghasilkan ID tiket secara otomatis
 let ticketIdCounter: number = 1;
+
+// ============================================================
+// BAGIAN 4: FUNGSI BANTU (HELPER) YANG DIPAKAI BERSAMA
+// ============================================================
+
+// Mengubah status boolean tiket menjadi teks "Active" / "Inactive"
+function getStatusText(isActive: boolean): string {
+  return isActive ? "Active" : "Inactive";
+}
+
+// Menampilkan detail satu tiket (tanpa garis pemisah) agar tidak menulis ulang console.log
+function printTicketDetail(ticket: Ticket): void {
+  console.log("Ticket ID   : " + ticket.ticketId);
+  console.log("Ticket Type : " + ticket.ticketType);
+  console.log("Price       : Rp" + ticket.price);
+  console.log("Status      : " + getStatusText(ticket.isActive));
+}
+
+// Mengecek apakah data tiket sudah ada, menampilkan pesan jika masih kosong
+function hasTickets(): boolean {
+  if (tickets.length === 0) {
+    console.log("No tickets available yet. Please create a ticket first.");
+    return false;
+  }
+
+  return true;
+}
+
+// Mencari satu tiket berdasarkan ID (huruf besar/kecil dianggap sama) menggunakan find()
+function findTicketById(ticketId: string): Ticket | undefined {
+  return tickets.find(
+    (item) => item.ticketId.toLowerCase() === ticketId.trim().toLowerCase(),
+  );
+}
+
+// Mencari posisi (index) tiket berdasarkan ID menggunakan findIndex(), -1 jika tidak ada
+function findTicketIndexById(ticketId: string): number {
+  return tickets.findIndex(
+    (item) => item.ticketId.toLowerCase() === ticketId.trim().toLowerCase(),
+  );
+}
+
+// Mengecek apakah input pilihan menu berupa bilangan bulat dalam rentang min..max
+function isValidChoice(input: string, choice: number, min: number, max: number): boolean {
+  return input !== "" && Number.isInteger(choice) && choice >= min && choice <= max;
+}
+
+// Mengecek apakah input berupa bilangan bulat tidak negatif (dipakai filter harga pada Search)
+function isNonNegativeWholeNumber(input: string): boolean {
+  const value: number = Number(input);
+
+  return /^\d+$/.test(input) && Number.isFinite(value) && value >= 0;
+}
+
+// Meminta konfirmasi Y/N berulang kali sampai jawaban valid, true jika jawabannya Y
+function askYesNoConfirmation(question: string): boolean {
+  let answer: string = "";
+
+  while (answer !== "y" && answer !== "n") {
+    answer = readline.question(question).trim().toLowerCase();
+
+    if (answer !== "y" && answer !== "n") {
+      console.log("Invalid input! Please answer Y or N.");
+    }
+  }
+
+  return answer === "y";
+}
+
+// ============================================================
+// BAGIAN 5: VALIDASI DATA TIKET
+// ============================================================
 
 // Validasi 1: Cek ID udah dipakai atau belum (huruf besar/kecil dianggap sama)
 function isTicketIdDuplicate(ticketId: string): boolean {
@@ -67,6 +194,11 @@ function validateTicketPrice(priceInput: string): string | null {
 
   if (trimmedInput === "") {
     return "Ticket price cannot be empty.";
+  }
+
+  // Hanya menerima angka biasa (contoh: 20000, -5, 2.5), menolak huruf, "1e3", "0x10", dll.
+  if (!/^-?\d+(\.\d+)?$/.test(trimmedInput)) {
+    return "Ticket price must be a number.";
   }
 
   const price: number = Number(trimmedInput);
@@ -116,11 +248,16 @@ function validateTicket(ticket: Ticket): string[] {
   return errors;
 }
 
-// Fungsi 1: Membuat ID tiket yang unik
+// ============================================================
+// BAGIAN 6: FITUR CREATE (MENU 1)
+// ============================================================
+
+// Membuat ID tiket yang unik dengan format TKT-0001, TKT-0002, dst.
 // Dikerjakan oleh M. Ridho Alfaridzi Nasution
 function generateTicketId(): string {
   let ticketId: string;
 
+  // do...while: buat ID dulu, ulangi selama ID tersebut sudah dipakai
   do {
     ticketId = "TKT-" + String(ticketIdCounter).padStart(4, "0");
     ticketIdCounter += 1;
@@ -129,7 +266,7 @@ function generateTicketId(): string {
   return ticketId;
 }
 
-// Fungsi 2: Menambahkan jenis tiket baru
+// Menambahkan jenis tiket baru
 // Dikerjakan oleh M. Ridho Alfaridzi Nasution
 function createTicket(): void {
   console.log("\n=== CREATE NEW TICKET ===");
@@ -180,216 +317,58 @@ function createTicket(): void {
 
   // Menampilkan informasi tiket yang berhasil ditambahkan
   console.log("\nTicket successfully created!");
-  console.log("============================");
-  console.log("Ticket ID   : " + newTicket.ticketId);
-  console.log("Ticket Type : " + newTicket.ticketType);
-  console.log("Price       : Rp" + newTicket.price);
-  console.log("Status      : Active");
-  console.log("============================");
+  console.log(SEPARATOR);
+  printTicketDetail(newTicket);
+  console.log(SEPARATOR);
 }
 
-// Fungsi 3: Membuat data perhitungan kosong untuk transaksi baru
-function createEmptyCalculation(): TicketCalculation {
-  return {
-    memberStatus: "",
-    isMember: false,
-    dayChoice: 0,
-    categoryChoice: 0,
-    price: 0,
-    discount: 0,
-    totalPayment: 0,
-  };
-}
+// ============================================================
+// BAGIAN 7: FITUR READ (MENU 2 DAN 3)
+// ============================================================
 
-// Fungsi 4: Menentukan harga dasar tiket berdasarkan pilihan hari
-function getDayPrice(dayChoice: number): number {
-  switch (dayChoice) {
-    case 1:
-      return 20000;
-
-    case 2:
-      return 30000;
-
-    case 3:
-      return 40000;
-
-    default:
-      return 0;
-  }
-}
-
-// Fungsi 5: Menyesuaikan harga tiket berdasarkan kategori pengunjung
-function applyCategoryAdjustment(
-  currentPrice: number,
-  categoryChoice: number,
-): number {
-  let adjustedPrice: number = currentPrice;
-
-  switch (categoryChoice) {
-    case 1:
-      adjustedPrice -= 5000;
-      break;
-
-    case 2:
-      adjustedPrice -= 3000;
-      break;
-
-    case 3:
-      break;
-
-    default:
-      break;
+// Menghitung rata-rata harga seluruh tiket menggunakan perulangan for
+// Dikerjakan oleh Ossamah Ale Ibaraja
+function calculateAveragePrice(): number {
+  // Hindari pembagian dengan nol jika data kosong
+  if (tickets.length === 0) {
+    return 0;
   }
 
-  return adjustedPrice;
-}
+  let averagePrice: number = 0;
 
-// Fungsi 6: Menghitung diskon member jika memenuhi syarat
-// Disempurnakan oleh M. Ridho Alfaridzi Nasution
-function calculateMemberDiscount(price: number, isMember: boolean): number {
-  let discount: number = 0;
+  for (let i: number = 0; i < tickets.length; i++) {
+    const ticket: Ticket | undefined = tickets[i];
 
-  if (isMember && price >= 30000) {
-    discount = price;
-    discount *= MEMBER_DISCOUNT;
-  }
-
-  return discount;
-}
-
-// Fungsi 7: Menghitung total pembayaran akhir
-function calculateTotalPayment(price: number, discount: number): number {
-  return price - discount;
-}
-
-// Fungsi 8: Menampilkan hasil perhitungan tiket di terminal
-function printTicketReceipt(ticket: TicketCalculation): void {
-  console.log("\n=== SWIMMING POOL TICKET ===");
-  console.log("Price: Rp" + ticket.price);
-  console.log("Member Discount: Rp" + ticket.discount);
-  console.log("Total Payment: Rp" + ticket.totalPayment);
-}
-
-// Fungsi 9: Menjalankan proses perhitungan harga tiket
-function startTicketOrder(): void {
-  const ticket: TicketCalculation = createEmptyCalculation();
-
-  // Meminta dan memvalidasi status member
-  ticket.memberStatus = readline
-    .question("\nAre you a member? (yes/no): ")
-    .trim()
-    .toLowerCase();
-
-  if (ticket.memberStatus !== "yes" && ticket.memberStatus !== "no") {
-    console.log("Invalid input! Please answer yes or no.");
-    return;
-  }
-
-  ticket.isMember = ticket.memberStatus === "yes";
-
-  // Menampilkan pilihan hari yang tersedia
-  console.log("\n=== SELECT DAY ===");
-  console.log("1. Weekday - Rp20000");
-  console.log("2. Weekend - Rp30000");
-  console.log("3. Holiday - Rp40000");
-
-  // Meminta pengguna memilih hari
-  const dayInput: string = readline.question("Choose a day (1-3): ").trim();
-  ticket.dayChoice = Number(dayInput);
-
-  // Memvalidasi pilihan hari (input kosong tidak diterima)
-  if (
-    dayInput !== "" &&
-    Number.isInteger(ticket.dayChoice) &&
-    ticket.dayChoice >= 1 &&
-    ticket.dayChoice <= 3
-  ) {
-    ticket.price = getDayPrice(ticket.dayChoice);
-
-    // Menampilkan pilihan kategori pengunjung
-    console.log("\n=== VISITOR CATEGORY ===");
-    console.log("1. Child");
-    console.log("2. Student");
-    console.log("3. Adult");
-
-    // Meminta pengguna memilih kategori pengunjung
-    const categoryInput: string = readline
-      .question("Choose a category (1-3): ")
-      .trim();
-    ticket.categoryChoice = Number(categoryInput);
-
-    // Memvalidasi pilihan kategori pengunjung (input kosong tidak diterima)
-    if (
-      categoryInput !== "" &&
-      Number.isInteger(ticket.categoryChoice) &&
-      ticket.categoryChoice >= 1 &&
-      ticket.categoryChoice <= 3
-    ) {
-      // Menyesuaikan harga berdasarkan kategori yang dipilih
-      ticket.price = applyCategoryAdjustment(
-        ticket.price,
-        ticket.categoryChoice,
-      );
-
-      // Memastikan harga tiket lebih dari nol
-      if (ticket.price > 0) {
-        // Menghitung diskon member jika memenuhi syarat
-        ticket.discount = calculateMemberDiscount(
-          ticket.price,
-          ticket.isMember,
-        );
-
-        // Menghitung total pembayaran setelah diskon
-        ticket.totalPayment = calculateTotalPayment(
-          ticket.price,
-          ticket.discount,
-        );
-
-        // Menampilkan hasil akhir perhitungan tiket
-        printTicketReceipt(ticket);
-      } else {
-        console.log("Invalid ticket price.");
-      }
-    } else {
-      console.log("Invalid visitor category! Please choose between 1 and 3.");
+    if (ticket !== undefined) {
+      averagePrice += ticket.price;
     }
-  } else {
-    console.log("Invalid day choice! Please choose between 1 and 3.");
   }
+
+  averagePrice /= tickets.length;
+
+  return averagePrice;
 }
 
-// Menampilkan seluruh tiket yang tersimpan
+// Menampilkan seluruh tiket yang tersimpan beserta jumlah dan rata-rata harganya
 function viewAllTickets(): void {
   console.log("\n=== VIEW ALL TICKETS ===");
 
   // Mengecek apakah data tiket masih kosong
-  if (tickets.length === 0) {
-    console.log("No tickets available yet. Please create a ticket first.");
+  if (!hasTickets()) {
     return;
   }
 
   // Menampilkan setiap tiket menggunakan perulangan for...of
   for (const ticket of tickets) {
-    const statusText: string = ticket.isActive ? "Active" : "Inactive";
-
-    console.log("============================");
-    console.log("Ticket ID   : " + ticket.ticketId);
-    console.log("Ticket Type : " + ticket.ticketType);
-    console.log("Price       : Rp" + ticket.price);
-    console.log("Status      : " + statusText);
+    console.log(SEPARATOR);
+    printTicketDetail(ticket);
   }
 
-  console.log("============================");
+  console.log(SEPARATOR);
   console.log("Total tickets: " + tickets.length);
-  // Menghitung rata-rata harga tiket
-  // Dikerjakan oleh Ossamah Ale Ibaraja
-  let averagePrice: number = 0;
 
-  for (let i: number = 0; i < tickets.length; i++) {
-    averagePrice += tickets[i]!.price;
-  }
-
-  averagePrice /= tickets.length;
+  // Menampilkan rata-rata harga (desimal hanya ditampilkan jika ada)
+  const averagePrice: number = calculateAveragePrice();
 
   if (averagePrice % 1 === 0) {
     console.log("Average ticket price: Rp" + averagePrice);
@@ -402,58 +381,48 @@ function viewAllTickets(): void {
 function viewTicketById(): void {
   console.log("\n=== VIEW TICKET BY ID ===");
 
-  if (tickets.length === 0) {
-    console.log("No tickets available yet. Please create a ticket first.");
+  if (!hasTickets()) {
     return;
   }
 
-  const id: string = readline
-    .question("Enter ticket ID: ")
-    .trim()
-    .toUpperCase();
-  const ticket: Ticket | undefined = tickets.find(
-    (item) => item.ticketId.toUpperCase() === id,
-  );
-  if (!ticket) {
+  const id: string = readline.question("Enter ticket ID: ").trim();
+  const ticket: Ticket | undefined = findTicketById(id);
+
+  if (ticket === undefined) {
     console.log("Ticket ID not found.");
     return;
   }
 
-  console.log("============================");
-  console.log("Ticket ID   : " + ticket.ticketId);
-  console.log("Ticket Type : " + ticket.ticketType);
-  console.log("Price       : Rp" + ticket.price);
-  console.log("Status      : " + (ticket.isActive ? "Active" : "Inactive"));
-  console.log("============================");
+  console.log(SEPARATOR);
+  printTicketDetail(ticket);
+  console.log(SEPARATOR);
 }
+
+// ============================================================
+// BAGIAN 8: FITUR UPDATE (MENU 4)
+// ============================================================
 
 // Mengubah data tiket berdasarkan ID, input kosong = field tidak diubah
 function updateTicket(): void {
   console.log("\n=== UPDATE TICKET ===");
 
   // Cek apakah sudah ada data tiket
-  if (tickets.length === 0) {
-    console.log("No tickets available yet. Please create a ticket first.");
+  if (!hasTickets()) {
     return;
   }
 
   // Meminta ID tiket yang akan diubah (huruf besar/kecil dianggap sama)
   const id: string = readline.question("Enter ticket ID to update: ").trim();
-  const ticket: Ticket | undefined = tickets.find(
-    (item) => item.ticketId.toLowerCase() === id.toLowerCase(),
-  );
+  const ticket: Ticket | undefined = findTicketById(id);
 
-  if (!ticket) {
+  if (ticket === undefined) {
     console.log("Ticket ID not found.");
     return;
   }
 
   // Menampilkan data lama
   console.log("\nCurrent data:");
-  console.log("Ticket ID   : " + ticket.ticketId);
-  console.log("Ticket Type : " + ticket.ticketType);
-  console.log("Price       : Rp" + ticket.price);
-  console.log("Status      : " + (ticket.isActive ? "Active" : "Inactive"));
+  printTicketDetail(ticket);
   console.log("\n(Press Enter to keep the current value)");
 
   // Nilai baru disimpan sementara dulu, supaya data asli tidak berubah
@@ -495,9 +464,7 @@ function updateTicket(): void {
   // --- Status tiket ---
   const statusInput: string = readline
     .question(
-      "New status (active/inactive) [" +
-        (ticket.isActive ? "Active" : "Inactive") +
-        "]: ",
+      "New status (active/inactive) [" + getStatusText(ticket.isActive) + "]: ",
     )
     .trim()
     .toLowerCase();
@@ -528,21 +495,21 @@ function updateTicket(): void {
 
   // Menampilkan data setelah diperbarui
   console.log("\nTicket successfully updated!");
-  console.log("============================");
-  console.log("Ticket ID   : " + ticket.ticketId);
-  console.log("Ticket Type : " + ticket.ticketType);
-  console.log("Price       : Rp" + ticket.price);
-  console.log("Status      : " + (ticket.isActive ? "Active" : "Inactive"));
-  console.log("============================");
+  console.log(SEPARATOR);
+  printTicketDetail(ticket);
+  console.log(SEPARATOR);
 }
+
+// ============================================================
+// BAGIAN 9: FITUR DELETE (MENU 5)
+// ============================================================
 
 // Menghapus tiket berdasarkan ID, dengan konfirmasi (Y/N) sebelum dihapus
 function deleteTicket(): void {
   console.log("\n=== DELETE TICKET ===");
 
   // Cek apakah sudah ada data tiket
-  if (tickets.length === 0) {
-    console.log("No tickets available yet. Please create a ticket first.");
+  if (!hasTickets()) {
     return;
   }
 
@@ -550,9 +517,7 @@ function deleteTicket(): void {
   const id: string = readline.question("Enter ticket ID to delete: ").trim();
 
   // Mencari posisi (index) tiket di dalam array
-  const ticketIndex: number = tickets.findIndex(
-    (item) => item.ticketId.toLowerCase() === id.toLowerCase(),
-  );
+  const ticketIndex: number = findTicketIndexById(id);
 
   // Tampilkan pesan jika ID tidak ditemukan
   if (ticketIndex === -1) {
@@ -568,28 +533,17 @@ function deleteTicket(): void {
 
   // Menampilkan data tiket yang akan dihapus
   console.log("\nTicket to be deleted:");
-  console.log("============================");
-  console.log("Ticket ID   : " + ticket.ticketId);
-  console.log("Ticket Type : " + ticket.ticketType);
-  console.log("Price       : Rp" + ticket.price);
-  console.log("Status      : " + (ticket.isActive ? "Active" : "Inactive"));
-  console.log("============================");
+  console.log(SEPARATOR);
+  printTicketDetail(ticket);
+  console.log(SEPARATOR);
 
   // Meminta konfirmasi sampai jawabannya valid (Y/N)
-  let confirmation: string = "";
-  while (confirmation !== "y" && confirmation !== "n") {
-    confirmation = readline
-      .question("Are you sure you want to delete this ticket? (Y/N): ")
-      .trim()
-      .toLowerCase();
-
-    if (confirmation !== "y" && confirmation !== "n") {
-      console.log("Invalid input! Please answer Y or N.");
-    }
-  }
+  const isConfirmed: boolean = askYesNoConfirmation(
+    "Are you sure you want to delete this ticket? (Y/N): ",
+  );
 
   // Batal jika pengguna menjawab N
-  if (confirmation === "n") {
+  if (!isConfirmed) {
     console.log("Deletion cancelled. The ticket was not deleted.");
     return;
   }
@@ -601,13 +555,44 @@ function deleteTicket(): void {
   console.log("Remaining tickets: " + tickets.length);
 }
 
-// Fungsi 10: Mencari tiket berdasarkan kata kunci (case-insensitive) dan filter tambahan (status & rentang harga)
+// ============================================================
+// BAGIAN 10: FITUR SEARCH (MENU 6)
+// ============================================================
+
+// Menyaring tiket berdasarkan kata kunci (case-insensitive), status, dan rentang harga
+function filterTickets(
+  keyword: string,
+  statusFilter: string,
+  minPrice: number | null,
+  maxPrice: number | null,
+): Ticket[] {
+  return tickets.filter((ticket) => {
+    // Pencocokan kata kunci secara case-insensitive pada ticketType atau ticketId
+    const matchesKeyword: boolean =
+      keyword === "" ||
+      ticket.ticketType.toLowerCase().includes(keyword) ||
+      ticket.ticketId.toLowerCase().includes(keyword);
+
+    // Pencocokan filter status
+    const matchesStatus: boolean =
+      statusFilter === "all" ||
+      (statusFilter === "active" && ticket.isActive) ||
+      (statusFilter === "inactive" && !ticket.isActive);
+
+    // Pencocokan filter rentang harga
+    const matchesMinPrice: boolean = minPrice === null || ticket.price >= minPrice;
+    const matchesMaxPrice: boolean = maxPrice === null || ticket.price <= maxPrice;
+
+    return matchesKeyword && matchesStatus && matchesMinPrice && matchesMaxPrice;
+  });
+}
+
+// Mencari tiket berdasarkan kata kunci dan filter tambahan (status & rentang harga)
 function searchTicket(): void {
   console.log("\n=== SEARCH TICKET ===");
 
   // Cek apakah sudah ada data tiket yang tersimpan
-  if (tickets.length === 0) {
-    console.log("No tickets available yet. Please create a ticket first.");
+  if (!hasTickets()) {
     return;
   }
 
@@ -630,9 +615,7 @@ function searchTicket(): void {
     statusFilter !== "active" &&
     statusFilter !== "inactive"
   ) {
-    console.log(
-      "Invalid status filter! Please enter all, active, or inactive.",
-    );
+    console.log("Invalid status filter! Please enter all, active, or inactive.");
     return;
   }
 
@@ -643,18 +626,13 @@ function searchTicket(): void {
 
   let minPrice: number | null = null;
   if (minPriceInput !== "") {
-    const parsedMin: number = Number(minPriceInput);
-    if (
-      !Number.isFinite(parsedMin) ||
-      parsedMin < 0 ||
-      !Number.isInteger(parsedMin)
-    ) {
+    if (!isNonNegativeWholeNumber(minPriceInput)) {
       console.log(
         "Invalid minimum price! Please enter a non-negative whole number.",
       );
       return;
     }
-    minPrice = parsedMin;
+    minPrice = Number(minPriceInput);
   }
 
   const maxPriceInput: string = readline
@@ -663,18 +641,13 @@ function searchTicket(): void {
 
   let maxPrice: number | null = null;
   if (maxPriceInput !== "") {
-    const parsedMax: number = Number(maxPriceInput);
-    if (
-      !Number.isFinite(parsedMax) ||
-      parsedMax < 0 ||
-      !Number.isInteger(parsedMax)
-    ) {
+    if (!isNonNegativeWholeNumber(maxPriceInput)) {
       console.log(
         "Invalid maximum price! Please enter a non-negative whole number.",
       );
       return;
     }
-    maxPrice = parsedMax;
+    maxPrice = Number(maxPriceInput);
   }
 
   // Validasi jika harga minimum lebih besar dari harga maksimum
@@ -686,29 +659,12 @@ function searchTicket(): void {
   }
 
   // Menyaring tiket berdasarkan kata kunci, status, dan rentang harga
-  const searchResults: Ticket[] = tickets.filter((ticket) => {
-    // Pencocokan kata kunci secara case-insensitive pada ticketType atau ticketId
-    const matchesKeyword: boolean =
-      keywordInput === "" ||
-      ticket.ticketType.toLowerCase().includes(keywordInput) ||
-      ticket.ticketId.toLowerCase().includes(keywordInput);
-
-    // Pencocokan filter status
-    const matchesStatus: boolean =
-      statusFilter === "all" ||
-      (statusFilter === "active" && ticket.isActive) ||
-      (statusFilter === "inactive" && !ticket.isActive);
-
-    // Pencocokan filter rentang harga
-    const matchesMinPrice: boolean =
-      minPrice === null || ticket.price >= minPrice;
-    const matchesMaxPrice: boolean =
-      maxPrice === null || ticket.price <= maxPrice;
-
-    return (
-      matchesKeyword && matchesStatus && matchesMinPrice && matchesMaxPrice
-    );
-  });
+  const searchResults: Ticket[] = filterTickets(
+    keywordInput,
+    statusFilter,
+    minPrice,
+    maxPrice,
+  );
 
   // Menampilkan pesan jika tidak ada hasil yang ditemukan
   if (searchResults.length === 0) {
@@ -720,20 +676,187 @@ function searchTicket(): void {
   // Menampilkan daftar tiket yang ditemukan beserta jumlah hasilnya
   console.log("\nSearch results:");
   for (const ticket of searchResults) {
-    const statusText: string = ticket.isActive ? "Active" : "Inactive";
-
-    console.log("============================");
-    console.log("Ticket ID   : " + ticket.ticketId);
-    console.log("Ticket Type : " + ticket.ticketType);
-    console.log("Price       : Rp" + ticket.price);
-    console.log("Status      : " + statusText);
+    console.log(SEPARATOR);
+    printTicketDetail(ticket);
   }
 
-  console.log("============================");
+  console.log(SEPARATOR);
   console.log("Total results found: " + searchResults.length);
 }
 
-// Fungsi 11: Menampilkan menu utama dan jumlah data yang tersimpan
+// ============================================================
+// BAGIAN 11: KALKULATOR HARGA TIKET (MENU 7)
+// ============================================================
+
+// Membuat data perhitungan kosong untuk transaksi baru
+function createEmptyCalculation(): TicketCalculation {
+  return {
+    memberStatus: "",
+    isMember: false,
+    dayChoice: 0,
+    categoryChoice: 0,
+    price: 0,
+    discount: 0,
+    totalPayment: 0,
+  };
+}
+
+// Menentukan harga dasar tiket berdasarkan pilihan hari (switch dengan 3 case + default)
+function getDayPrice(dayChoice: number): number {
+  switch (dayChoice) {
+    case 1:
+      return WEEKDAY_PRICE;
+
+    case 2:
+      return WEEKEND_PRICE;
+
+    case 3:
+      return HOLIDAY_PRICE;
+
+    default:
+      return 0;
+  }
+}
+
+// Menyesuaikan harga tiket berdasarkan kategori pengunjung (switch dengan 3 case + default)
+function applyCategoryAdjustment(
+  currentPrice: number,
+  categoryChoice: number,
+): number {
+  let adjustedPrice: number = currentPrice;
+
+  switch (categoryChoice) {
+    case 1:
+      // Anak-anak mendapat potongan harga
+      adjustedPrice -= CHILD_DEDUCTION;
+      break;
+
+    case 2:
+      // Pelajar mendapat potongan harga
+      adjustedPrice -= STUDENT_DEDUCTION;
+      break;
+
+    case 3:
+      // Dewasa membayar harga normal
+      break;
+
+    default:
+      break;
+  }
+
+  return adjustedPrice;
+}
+
+// Menghitung diskon member jika memenuhi syarat (member dan harga >= batas minimum)
+// Disempurnakan oleh M. Ridho Alfaridzi Nasution
+function calculateMemberDiscount(price: number, isMember: boolean): number {
+  let discount: number = 0;
+
+  if (isMember && price >= MEMBER_MIN_PRICE) {
+    discount = price;
+    discount *= MEMBER_DISCOUNT;
+  }
+
+  // Dibulatkan agar tidak ada sisa desimal akibat perhitungan floating point
+  return Math.round(discount);
+}
+
+// Menghitung total pembayaran akhir
+function calculateTotalPayment(price: number, discount: number): number {
+  return price - discount;
+}
+
+// Menampilkan hasil perhitungan tiket di terminal
+function printTicketReceipt(ticket: TicketCalculation): void {
+  console.log("\n=== SWIMMING POOL TICKET ===");
+  console.log("Price: Rp" + ticket.price);
+  console.log("Member Discount: Rp" + ticket.discount);
+  console.log("Total Payment: Rp" + ticket.totalPayment);
+}
+
+// Menjalankan proses perhitungan harga tiket
+function startTicketOrder(): void {
+  const ticket: TicketCalculation = createEmptyCalculation();
+
+  // Meminta dan memvalidasi status member
+  ticket.memberStatus = readline
+    .question("\nAre you a member? (yes/no): ")
+    .trim()
+    .toLowerCase();
+
+  if (ticket.memberStatus !== "yes" && ticket.memberStatus !== "no") {
+    console.log("Invalid input! Please answer yes or no.");
+    return;
+  }
+
+  ticket.isMember = ticket.memberStatus === "yes";
+
+  // Menampilkan pilihan hari yang tersedia
+  console.log("\n=== SELECT DAY ===");
+  console.log("1. Weekday - Rp" + WEEKDAY_PRICE);
+  console.log("2. Weekend - Rp" + WEEKEND_PRICE);
+  console.log("3. Holiday - Rp" + HOLIDAY_PRICE);
+
+  // Meminta pengguna memilih hari
+  const dayInput: string = readline.question("Choose a day (1-3): ").trim();
+  ticket.dayChoice = Number(dayInput);
+
+  // Percabangan tingkat 1: validasi pilihan hari (input kosong tidak diterima)
+  if (isValidChoice(dayInput, ticket.dayChoice, 1, 3)) {
+    ticket.price = getDayPrice(ticket.dayChoice);
+
+    // Menampilkan pilihan kategori pengunjung
+    console.log("\n=== VISITOR CATEGORY ===");
+    console.log("1. Child");
+    console.log("2. Student");
+    console.log("3. Adult");
+
+    // Meminta pengguna memilih kategori pengunjung
+    const categoryInput: string = readline
+      .question("Choose a category (1-3): ")
+      .trim();
+    ticket.categoryChoice = Number(categoryInput);
+
+    // Percabangan tingkat 2: validasi kategori pengunjung (input kosong tidak diterima)
+    if (isValidChoice(categoryInput, ticket.categoryChoice, 1, 3)) {
+      // Menyesuaikan harga berdasarkan kategori yang dipilih
+      ticket.price = applyCategoryAdjustment(
+        ticket.price,
+        ticket.categoryChoice,
+      );
+
+      // Percabangan tingkat 3: memastikan harga tiket lebih dari nol
+      if (ticket.price > 0) {
+        // Menghitung diskon member jika memenuhi syarat
+        ticket.discount = calculateMemberDiscount(
+          ticket.price,
+          ticket.isMember,
+        );
+
+        // Menghitung total pembayaran setelah diskon
+        ticket.totalPayment = calculateTotalPayment(
+          ticket.price,
+          ticket.discount,
+        );
+
+        // Menampilkan hasil akhir perhitungan tiket
+        printTicketReceipt(ticket);
+      } else {
+        console.log("Invalid ticket price.");
+      }
+    } else {
+      console.log("Invalid visitor category! Please choose between 1 and 3.");
+    }
+  } else {
+    console.log("Invalid day choice! Please choose between 1 and 3.");
+  }
+}
+
+// ============================================================
+// BAGIAN 12: MENU UTAMA DAN FUNGSI main()
+// ============================================================
+
+// Menampilkan menu utama dan jumlah data yang tersimpan
 function showMainMenu(): void {
   console.log("\n=== SWIMMING POOL TICKET MANAGEMENT ===");
   console.log("1. Create Ticket");
@@ -756,7 +879,7 @@ function showMainMenu(): void {
   );
 }
 
-// Fungsi 12: Mengulang menu utama sampai pengguna memilih Exit
+// Mengulang menu utama sampai pengguna memilih Exit
 // Disempurnakan oleh M. Ridho Alfaridzi Nasution
 function main(): void {
   let menuChoice: string = "";
