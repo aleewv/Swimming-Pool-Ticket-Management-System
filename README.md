@@ -191,11 +191,11 @@ Each member prepares to explain and modify their own code during the demonstrati
 
 ### Menu 2 — View All Tickets
 
-![Ticket list and average price](docs/screenshots/view-all)
+![Ticket list and average price](docs/screenshots/view-all.png)
 
 ### Menu 6 — Search Ticket
 
-![Search results for WEEK](docs/screenshots/search-ticket)
+![Search results for WEEK](docs/screenshots/search-ticket.png)
 
 ## Project Files
 
